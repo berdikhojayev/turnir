@@ -168,26 +168,10 @@ button.big{font-size:clamp(13px,2vh,20px);padding:1.6vh 2.4vw}
 .seeds{grid-template-columns:repeat(4,1fr);gap:1.2vh 1vw;margin-top:1.6vh}
 .seed{padding:1.4vh 1vw;font-size:clamp(14px,2.8vh,26px);overflow:hidden;text-overflow:ellipsis}
 }
-#toast{position:fixed;left:50%;bottom:3vh;transform:translateX(-50%);z-index:90;background:#16161b;border:1px solid var(--hot);color:#fff;padding:12px 18px;border-radius:6px;font:700 14px var(--mono);max-width:90vw;display:none;box-shadow:0 0 30px rgba(255,61,129,.4)}#toast.show{display:block}@media (min-width:800px){
-body.host #stage{display:grid;grid-template-columns:30% 60%;justify-content:space-between;grid-template-rows:auto auto auto minmax(0,1fr);column-gap:0;row-gap:1.2vh;align-items:center;justify-items:center}
-body.host .hero{grid-column:1/-1;grid-row:1;margin:0}
-body.host .hero .sub{display:none}
-body.host h1{font-size:clamp(20px,4.2vh,48px)}
-body.host #hostqr{grid-column:1;grid-row:2;justify-self:stretch;align-items:center}
-body.host #stage>.center:not(#hostqr){grid-column:2;grid-row:2;justify-self:stretch;align-items:center;margin-top:0!important}
-body.host #stage>.cnt{grid-column:1/-1;grid-row:3}
-body.host #stage>.names{grid-column:1/-1;grid-row:4;align-self:stretch;width:100%}
-body.host .qrcard{padding:1.2vh}
-body.host #qr img,body.host #qr canvas{width:min(27vw,48vh)!important;height:min(27vw,48vh)!important}
-body.host .tbox{width:100%;max-width:none}
-body.host #tm{font-size:min(24vh,13vw)}
-body.host .tbox .lbl{font-size:clamp(10px,1.8vh,17px)}
-body.host #st{font-size:clamp(12px,2vh,18px)}
-}
-</style></head><body data-phase="idle">
+#toast{position:fixed;left:50%;bottom:3vh;transform:translateX(-50%);z-index:90;background:#16161b;border:1px solid var(--hot);color:#fff;padding:12px 18px;border-radius:6px;font:700 14px var(--mono);max-width:90vw;display:none;box-shadow:0 0 30px rgba(255,61,129,.4)}#toast.show{display:block}</style></head><body data-phase="idle">
 <header>
   <div class="logo">ROBO<span>/</span>ARENA</div>
-  <div class="tag">робо-бои · 1 vs 1 · double elimination · v7</div>
+  <div class="tag">робо-бои · 1 vs 1 · double elimination · v5</div>
   <div class="sp"></div>
   <div class="tools hidden" id="tools">
     <button class="g" id="undo">↩ отменить</button>
@@ -203,6 +187,7 @@ body.host #st{font-size:clamp(12px,2vh,18px)}
     </div>
     <div class="center regonly hidden" id="hostqr">
       <div class="qrcard"><div id="qr"></div><div class="scan"></div></div>
+      <div class="url" id="joinurl"></div>
     </div>
     <div class="center" style="margin-top:20px">
       <div class="tbox regonly" id="tbox">
@@ -374,8 +359,8 @@ async function join(raw){
 }
 
 /* ---------- каркас ---------- */
-function setJoin(u){curJoin=u;const q=$('qr');q.textContent='';
-  if(window.QRCode){new QRCode(q,{text:u,width:520,height:520,colorDark:'#0e0e10',colorLight:'#ffffff'})}
+function setJoin(u){curJoin=u;$('joinurl').textContent=u;const q=$('qr');q.textContent='';
+  if(window.QRCode){new QRCode(q,{text:u,width:260,height:260,colorDark:'#0e0e10',colorLight:'#ffffff'})}
   else{q.textContent='QR недоступен (нет интернета)';q.style.color='#000'}}
 function buildStatic(){
   if(HOST){
