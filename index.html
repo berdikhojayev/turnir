@@ -168,10 +168,10 @@ button.big{font-size:clamp(13px,2vh,20px);padding:1.6vh 2.4vw}
 .seeds{grid-template-columns:repeat(4,1fr);gap:1.2vh 1vw;margin-top:1.6vh}
 .seed{padding:1.4vh 1vw;font-size:clamp(14px,2.8vh,26px);overflow:hidden;text-overflow:ellipsis}
 }
-</style></head><body data-phase="idle">
+#toast{position:fixed;left:50%;bottom:3vh;transform:translateX(-50%);z-index:90;background:#16161b;border:1px solid var(--hot);color:#fff;padding:12px 18px;border-radius:6px;font:700 14px var(--mono);max-width:90vw;display:none;box-shadow:0 0 30px rgba(255,61,129,.4)}#toast.show{display:block}</style></head><body data-phase="idle">
 <header>
   <div class="logo">ROBO<span>/</span>ARENA</div>
-  <div class="tag">робо-бои · 1 vs 1 · double elimination · v3</div>
+  <div class="tag">робо-бои · 1 vs 1 · double elimination · v5</div>
   <div class="sp"></div>
   <div class="tools hidden" id="tools">
     <button class="g" id="undo">↩ отменить</button>
@@ -199,6 +199,7 @@ button.big{font-size:clamp(13px,2vh,20px);padding:1.6vh 2.4vw}
       <div class="hidden" id="hostbtns" style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
         <button class="big" id="start">▶ запустить регистрацию · 2:00</button>
         <button class="big g hidden" id="drawbtn">🎲 жеребьёвка</button>
+        <button class="big hidden" id="quick">⚡ быстрый старт</button>
       </div>
     </div>
     <div id="joinbox" class="box hidden"></div>
@@ -222,6 +223,7 @@ button.big{font-size:clamp(13px,2vh,20px);padding:1.6vh 2.4vw}
   <div class="lab">// нужна настройка</div>
   <div class="box">Откройте файл <b>config.js</b> и вставьте данные вашего проекта Firebase, затем загрузите файл заново.</div>
 </div></div>
+<div id="toast"></div>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getDatabase,ref,onValue,set,update,remove,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
@@ -261,6 +263,9 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const mine=()=>{try{return localStorage.getItem('turnirName')}catch(e){return null}};
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const saveHist=()=>{try{localStorage.setItem('turnirHist',JSON.stringify(HIST))}catch(e){}};
+let toastT=0;
+function toast(m,ms=9000){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),ms)}
+const G=f=>async(...a)=>{try{return await f(...a)}catch(e){toast('Ошибка: '+((e&&e.code)||'')+' '+((e&&e.message)||e))}};
 const pushHist=e=>{HIST.push(e);if(HIST.length>60)HIST.shift();saveHist()};
 
 /* ---------- звук (только на хосте) ---------- */
@@ -280,6 +285,11 @@ async function hStart(){
   if(!isHost||!S||!(S.phase==='idle'||S.phase==='closed'))return;
   HIST=[];saveHist();
   await update(ref(db,'t'),{phase:'reg',deadline:Date.now()+off+REG_SECONDS*1000,regSeconds:REG_SECONDS,total:null,picked:null,matches:null,places:null});
+}
+async function hQuick(){
+  if(!isHost||!S||S.phase!=='reg')return;
+  if(S.players.length<8){toast('Нужно минимум 8 участников');return}
+  await update(ref(db,'t'),{phase:'closed',deadline:Date.now()+off,total:S.players.length});
 }
 async function hDraw(){
   if(!isHost)return 'Сначала войдите как хост';
@@ -312,17 +322,21 @@ async function hUndo(){
   const pl=e.places||{};
   await update(ref(db,'t'),{matches:e.matches,places:{p1:pl['1']||null,p2:pl['2']||null,p3:pl['3']||null}});
 }
+let resetArm=0;
 async function hReset(){
-  if(!isHost)return;
-  if(!confirm('Сбросить турнир и список имён?'))return;
+  if(!isHost){toast('Сначала войдите как хост');return}
+  const b=$('reset');
+  if(!resetArm){resetArm=setTimeout(()=>{resetArm=0;b.textContent='сбросить всё'},4000);b.textContent='точно? нажмите ещё раз';return}
+  clearTimeout(resetArm);resetArm=0;b.textContent='сбросить всё';
   try{
-    const u={};Object.keys(P).forEach(k=>{u[k]=null});
-    if(Object.keys(u).length)await update(ref(db,'players'),u);
-    await sleep(400);
-    if(Object.keys(P).length)throw new Error('имена не удалились, проверьте правила базы (Rules)');
+    const keys=Object.keys(P);
+    if(keys.length){const u={};keys.forEach(k=>{u[k]=null});await update(ref(db,'players'),u)}
     await set(ref(db,'t'),{phase:'idle',regSeconds:REG_SECONDS});
-  }catch(e){alert('Не удалось сбросить: '+(e&&e.message||e));return}
+    await sleep(600);
+    if(Object.keys(P).length)throw new Error('имена не удалились, проверьте Rules');
+  }catch(e){toast('Сброс не удался: '+((e&&e.code)||'')+' '+((e&&e.message)||e));return}
   HIST=[];saveHist();animKey=null;closedKey=null;shown.clear();$('names').textContent='';
+  toast('Сброшено ✓',3000);
 }
 async function hKick(name){
   if(!isHost||!S||S.phase==='bracket'||!PKEY[name])return;
@@ -353,9 +367,10 @@ function buildStatic(){
     document.body.classList.add('host');
     $('tools').classList.remove('hidden');$('hostqr').classList.remove('hidden');$('hostbtns').classList.remove('hidden');
     setJoin(JOIN);
-    $('start').onclick=async()=>{ac();await hStart()};
+    $('start').onclick=()=>{ac();G(hStart)()};
     $('drawbtn').onclick=()=>{ac();runReveal()};
-    $('undo').onclick=hUndo;
+    $('quick').onclick=()=>{ac();G(hQuick)()};
+    $('undo').onclick=G(hUndo);
     $('reset').onclick=hReset;
     $('lgo').onclick=doLogin;
     $('lpass').onkeydown=e=>{if(e.key==='Enter')doLogin()};
@@ -407,7 +422,7 @@ function updateNames(){
   S.players.forEach(p=>{
     if(shown.has(p))return;shown.add(p);added++;
     const c=el('span','chip',p);c.dataset.n=p;
-    if(HOST)c.onclick=()=>hKick(p);
+    if(HOST)c.onclick=()=>G(hKick)(p);
     box.append(c);
   });
   if(added&&!firstLoad&&!rebuilt)beep(1200,.07,.07,'triangle');
@@ -424,6 +439,8 @@ function updateHostBtns(){
   s.textContent=ph==='closed'?'▶ открыть регистрацию снова':(ph==='reg'?'регистрация идёт…':'▶ запустить регистрацию · '+fmt(REG_SECONDS));
   s.classList.toggle('hidden',ph==='bracket');
   $('drawbtn').classList.toggle('hidden',!(ph==='closed'&&S.players.length>=8));
+  $('quick').classList.toggle('hidden',!(ph==='reg'&&S.players.length>=8));
+  $('quick').disabled=!isHost;
   $('undo').disabled=!HIST.length;
 }
 
@@ -456,7 +473,7 @@ function card(id){
     const nm=m[s],r=el('div','pl'+(m.w?(m.w===nm?' w':' l'):''));
     const sd=nm?S.picked.indexOf(nm)+1:0;
     r.append(el('i','sd',sd?'#'+sd:''),el('span','nm'+(nm?'':' e'),nm||'—'));
-    if(HOST&&isHost&&nm&&m.a&&m.b&&!m.w){const b=el('button','','✓');b.title='Победил';b.onclick=()=>hWin(id,s);r.append(b)}
+    if(HOST&&isHost&&nm&&m.a&&m.b&&!m.w){const b=el('button','','✓');b.title='Победил';b.onclick=()=>G(hWin)(id,s);r.append(b)}
     c.append(r)});
   const R=RT[id],T_=x=>x==='F'?'ГРАНД-ФИНАЛ':NUM[x];let t='';
   if(id==='F')t='победитель → 🏆 чемпион · проигравший → 2 место';
@@ -503,7 +520,7 @@ async function runReveal(){
   }
   lab.textContent='система выбирает 8 участников…';
   const slot=el('div','slot','…');w.append(slot);
-  for(let i=0;i<32;i++){slot.textContent=rnd(names);beep(250+Math.random()*700,.04,.06,'square');await sleep(55+i*7)}
+  for(let i=0;i<14;i++){slot.textContent=rnd(names);beep(250+Math.random()*700,.04,.06,'square');await sleep(40+i*6)}
   let err=null;
   try{err=await hDraw()}catch(e){err='Ошибка записи: '+(e&&e.message||e)}
   if(err){
@@ -553,7 +570,7 @@ function start(){
   onValue(ref(db,'t'),s=>{T=s.val()||{};rebuild()});
   onValue(ref(db,'players'),s=>{P=s.val()||{};rebuild()});
   if(HOST){
-    onAuthStateChanged(auth,u=>{isHost=!!u;$('login').classList.toggle('show',!isHost);if(S){brSig='';render()}});
+    onAuthStateChanged(auth,u=>{isHost=!!u;if(u)toast('Вы вошли как '+u.email,3500);$('login').classList.toggle('show',!isHost);if(S){brSig='';render()}});
   }
   setInterval(tickTimer,100);
 }
