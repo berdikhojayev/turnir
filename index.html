@@ -171,7 +171,7 @@ button.big{font-size:clamp(13px,2vh,20px);padding:1.6vh 2.4vw}
 </style></head><body data-phase="idle">
 <header>
   <div class="logo">ROBO<span>/</span>ARENA</div>
-  <div class="tag">робо-бои · 1 vs 1 · double elimination</div>
+  <div class="tag">робо-бои · 1 vs 1 · double elimination · v3</div>
   <div class="sp"></div>
   <div class="tools hidden" id="tools">
     <button class="g" id="undo">↩ отменить</button>
@@ -318,6 +318,8 @@ async function hReset(){
   try{
     const u={};Object.keys(P).forEach(k=>{u[k]=null});
     if(Object.keys(u).length)await update(ref(db,'players'),u);
+    await sleep(400);
+    if(Object.keys(P).length)throw new Error('имена не удалились, проверьте правила базы (Rules)');
     await set(ref(db,'t'),{phase:'idle',regSeconds:REG_SECONDS});
   }catch(e){alert('Не удалось сбросить: '+(e&&e.message||e));return}
   HIST=[];saveHist();animKey=null;closedKey=null;shown.clear();$('names').textContent='';
