@@ -168,50 +168,7 @@ button.big{font-size:clamp(13px,2vh,20px);padding:1.6vh 2.4vw}
 .seeds{grid-template-columns:repeat(4,1fr);gap:1.2vh 1vw;margin-top:1.6vh}
 .seed{padding:1.4vh 1vw;font-size:clamp(14px,2.8vh,26px);overflow:hidden;text-overflow:ellipsis}
 }
-#toast{position:fixed;left:50%;bottom:3vh;transform:translateX(-50%);z-index:90;background:#16161b;border:1px solid var(--hot);color:#fff;padding:12px 18px;border-radius:6px;font:700 14px var(--mono);max-width:90vw;display:none;box-shadow:0 0 30px rgba(255,61,129,.4)}#toast.show{display:block}@media (min-width:800px){
-body.host #stage{display:grid;grid-template-columns:31% 67%;justify-content:space-between;
- grid-template-rows:auto minmax(0,1.55fr) minmax(0,1fr);column-gap:0;row-gap:1.6vh;align-items:stretch;justify-items:stretch}
-body.host .pnl{background:
-linear-gradient(var(--pu),var(--pu)) 0 0/26px 3px no-repeat,
-linear-gradient(var(--pu),var(--pu)) 0 0/3px 26px no-repeat,
-linear-gradient(var(--pu),var(--pu)) 100% 0/26px 3px no-repeat,
-linear-gradient(var(--pu),var(--pu)) 100% 0/3px 26px no-repeat,
-linear-gradient(var(--pu),var(--pu)) 0 100%/26px 3px no-repeat,
-linear-gradient(var(--pu),var(--pu)) 0 100%/3px 26px no-repeat,
-linear-gradient(var(--pu),var(--pu)) 100% 100%/26px 3px no-repeat,
-linear-gradient(var(--pu),var(--pu)) 100% 100%/3px 26px no-repeat,
- rgba(18,18,23,.8);border:1px solid var(--line);border-radius:4px;padding:2vh 1.6vw;position:relative;margin:0;min-height:0}
-/* заголовок */
-body.host .hero{grid-column:1/-1;grid-row:1;margin:0;display:flex;align-items:center;gap:1.6vw;text-align:left;justify-content:flex-start}
-body.host .hero .kick{order:2;padding:.7vh 1vw;border:1px solid var(--pu);border-radius:30px;font-size:clamp(10px,1.7vh,16px);color:var(--pu2)}
-body.host .hero h1{order:1;font-size:clamp(20px,4.6vh,52px);margin:0}
-body.host .hero .sub{display:none}
-/* QR слева */
-body.host #hostqr{grid-column:1;grid-row:2;justify-content:center;gap:0}
-body.host #hostqr:before{content:"// наведите камеру телефона";font:700 clamp(10px,1.7vh,16px) var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--pu2);margin-bottom:1.4vh;text-align:center}
-body.host .qrcard{padding:1.2vh}
-body.host #qr img,body.host #qr canvas{width:min(23vw,36vh)!important;height:min(23vw,36vh)!important}
-/* часы справа */
-body.host #clock{grid-column:2;grid-row:2;justify-content:space-between;gap:1.4vh;margin-top:0!important}
-body.host .tbox{width:100%;max-width:none;background:none;border:0;padding:0;flex:1;display:flex;flex-direction:column;justify-content:center}
-body.host .tbox .lbl{font-size:clamp(10px,1.9vh,18px);letter-spacing:.3em}
-body.host #tm{font-size:min(25vh,11.5vw);margin:.4vh 0 1.4vh;line-height:1}
-body.host .barw{height:1.8vh;position:relative;background:#09090b}
-body.host .barw:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 4px),#09090b calc(5% - 4px) 5%)}
-body.host #st{font-size:clamp(12px,2.2vh,20px);margin-top:1.4vh}
-body.host #hostbtns{width:100%}
-body.host #hostbtns button.big{flex:1;font-size:clamp(13px,2.3vh,22px);padding:1.8vh 1vw}
-body.host #clock:has(.tbox.hot){border-color:var(--hot);box-shadow:0 0 50px rgba(255,61,129,.35)}
-/* счётчик заявок */
-body.host #stage>.cnt{grid-column:1;grid-row:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:clamp(11px,2vh,19px);letter-spacing:.3em}
-body.host .cnt b{display:block;margin:0;font-size:min(15vh,8vw);line-height:1;color:var(--lil);text-shadow:0 0 30px rgba(184,111,214,.8)}
-/* имена */
-body.host #stage>.names{grid-column:2;grid-row:3;align-content:flex-start;justify-content:flex-start;overflow-y:auto;gap:1vh .8vw;width:auto;max-width:none;margin:0}
-body.host .chip{font-size:clamp(12px,2.4vh,24px);padding:.7vh 1vw}
-/* в турнире скрываем регистрационные блоки */
-body[data-phase=bracket].host .regonly,body[data-phase=bracket].host #clock{display:none!important}
-}
-@media (min-width:900px) and (min-aspect-ratio:4/3){
+#toast{position:fixed;left:50%;bottom:3vh;transform:translateX(-50%);z-index:90;background:#16161b;border:1px solid var(--hot);color:#fff;padding:12px 18px;border-radius:6px;font:700 14px var(--mono);max-width:90vw;display:none;box-shadow:0 0 30px rgba(255,61,129,.4)}#toast.show{display:block}@media (min-width:900px) and (min-aspect-ratio:4/3){
 .col{position:relative;padding-top:3.4vh}
 .col>b{position:absolute;top:0;left:0;white-space:nowrap}
 #bracket .pl .nm{text-overflow:clip}
@@ -219,7 +176,7 @@ body[data-phase=bracket].host .regonly,body[data-phase=bracket].host #clock{disp
 </style></head><body data-phase="idle">
 <header>
   <div class="logo">ROBO<span>/</span>ARENA</div>
-  <div class="tag">робо-бои · 1 vs 1 · double elimination · v10</div>
+  <div class="tag">робо-бои · 1 vs 1 · double elimination · v11</div>
   <div class="sp"></div>
   <div class="tools hidden" id="tools">
     <button class="g" id="undo">↩ отменить</button>
