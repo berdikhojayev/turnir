@@ -219,7 +219,7 @@ body.host[data-phase=bracket] #stage{display:none}
 </style></head><body data-phase="idle">
 <header>
   <div class="logo">ROBO<span>/</span>ARENA</div>
-  <div class="tag">робо-бои · 1 vs 1 · double elimination · v12</div>
+  <div class="tag">робо-бои · 1 vs 1 · double elimination · v13</div>
   <div class="sp"></div>
   <div class="tools hidden" id="tools">
     <button class="g" id="undo">↩ отменить</button>
@@ -328,7 +328,9 @@ const $=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
-const mine=()=>{try{return localStorage.getItem('turnirName')}catch(e){return null}};
+let memName=null,pLoaded=false,joining=false; /* memName: запас, если браузер не даёт localStorage */
+const mine=()=>{try{return localStorage.getItem('turnirName')||memName}catch(e){return memName}};
+const setMine=n=>{memName=n;try{n?localStorage.setItem('turnirName',n):localStorage.removeItem('turnirName')}catch(e){}};
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const saveHist=()=>{try{localStorage.setItem('turnirHist',JSON.stringify(HIST))}catch(e){}};
 let toastT=0;
@@ -419,12 +421,14 @@ async function join(raw){
   const name=String(raw).split(/\s+/).filter(Boolean).join(' ').slice(0,24);
   if(!name)return 'Введите имя';
   if(!S||S.phase!=='reg')return 'Регистрация сейчас не идёт';
+  if(!pLoaded)return 'Нет связи, подождите секунду';
+  const me=mine();
+  if(me&&S.players.includes(me))return null; /* с этого устройства заявка уже есть */
   const k=keyOf(name);
-  if(P[k])return 'Такое имя уже есть, добавьте фамилию';
-  try{
-    await set(ref(db,'players/'+k),{name,ts:serverTimestamp()});
-    try{localStorage.setItem('turnirName',name)}catch(e){}
-  }catch(e){return 'Не получилось отправить: регистрация закрыта или имя занято'}
+  if(P[k])return 'Имя «'+name+'» уже в списке. Если это вы, заявка принята, второй раз не нужно. Если нет, добавьте фамилию';
+  setMine(name); /* запоминаем до отправки: обновление страницы не даст второй заявки */
+  try{await set(ref(db,'players/'+k),{name,ts:serverTimestamp()})}
+  catch(e){setMine(null);return 'Не получилось отправить: регистрация закрыта или имя занято'}
   return null;
 }
 
@@ -517,7 +521,9 @@ function updateHostBtns(){
 /* ---------- форма участника ---------- */
 let joinKey='';
 function renderJoin(){
-  if(HOST)return;
+  if(HOST||joining||!pLoaded)return;
+  /* хост сбросил турнир или убрал заявку: забываем имя, можно подать снова */
+  if(mine()&&!S.players.includes(mine()))setMine(null);
   const b=$('joinbox'),nm=mine(),inList=!!nm&&S.players.includes(nm),k=nm?S.picked.indexOf(nm):-1;
   const key=S.phase+'|'+inList+'|'+k;if(key===joinKey)return;joinKey=key;
   b.textContent='';
@@ -528,7 +534,12 @@ function renderJoin(){
   }else if(S.phase==='reg'){
     const i=el('input');i.placeholder='Ваше имя';i.maxLength=24;
     const s=el('button','','Участвовать');const m=el('div','err');
-    s.onclick=async()=>{s.disabled=true;const e=await join(i.value);s.disabled=false;if(e)m.textContent=e};
+    s.onclick=async()=>{
+      if(joining)return;joining=true;s.disabled=i.disabled=true;s.textContent='Отправляем…';m.textContent='';
+      let e;try{e=await join(i.value)}catch(x){e='Не получилось отправить, попробуйте ещё раз'}
+      joining=false;s.disabled=i.disabled=false;s.textContent='Участвовать';
+      if(e)m.textContent=e;else joinKey='';
+      renderJoin()};
     i.onkeydown=e=>{if(e.key==='Enter')s.click()};
     b.append(el('div','kick','// введите имя'),i,s,m);
   }else if(S.phase==='closed'){b.append(el('div','e','Регистрация закрыта. Идёт жеребьёвка…'))}
@@ -667,6 +678,8 @@ async function camOffer(){
   if(rx.req===lastReq)return;lastReq=rx.req;const my=rx.req;
   if(cpc)cpc.close();const p=cpc=new RTCPeerConnection(RTC),tr=cs.getVideoTracks()[0];tr.contentHint='motion';
   const sn=p.addTrack(tr,cs);camSay('Подключаемся к экрану…');
+  /* не соединились за 12 секунд: пробуем заново */
+  setTimeout(()=>{if(p===cpc&&p.connectionState!=='connected'){lastReq='';camOffer()}},12000);
   p.onconnectionstatechange=()=>{if(p!==cpc)return;const c=p.connectionState;
     if(c==='connected'){camSay('● в эфире. Не закрывайте страницу и не гасите экран');const q=sn.getParameters();if(q.encodings&&q.encodings[0]){q.encodings[0].maxBitrate=8e6;sn.setParameters(q).catch(()=>{})}}
     if(c==='disconnected')camSay('Связь прервалась, ждём…');
@@ -756,7 +769,7 @@ function start(){
   if(HOST)buildVideo();
   onValue(ref(db,'.info/serverTimeOffset'),s=>{off=s.val()||0;rebuild()});
   onValue(ref(db,'t'),s=>{T=s.val()||{};rebuild()});
-  onValue(ref(db,'players'),s=>{P=s.val()||{};rebuild()});
+  onValue(ref(db,'players'),s=>{P=s.val()||{};pLoaded=true;rebuild()});
   if(HOST){
     onAuthStateChanged(auth,u=>{isHost=!!u;if(u)toast('Вы вошли как '+u.email,3500);$('login').classList.toggle('show',!isHost);if(S){brSig='';render()}if(isHost)bootVideo()});
   }
