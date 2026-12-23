@@ -76,7 +76,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .m{background:var(--pn);border:1px solid var(--line);border-radius:4px;position:relative;overflow:hidden}
 .m.live{border-color:var(--pu);box-shadow:0 0 22px rgba(184,111,214,.35)}
 .mh{display:flex;justify-content:space-between;padding:5px 10px;background:rgba(184,111,214,.14);font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--pu2)}
-.m.live .mh .st{color:var(--hot);animation:blink 1s infinite}
+.m.cur .mh .st{color:var(--hot);animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.25}}
 .pl{display:flex;align-items:center;gap:8px;padding:10px 12px;min-height:46px;border-top:1px solid var(--line)}
 .pl .sd{font:11px var(--mono);color:var(--pu);min-width:26px;font-style:normal}
@@ -89,6 +89,46 @@ button:disabled{opacity:.35;cursor:not-allowed}
 @keyframes glow{to{box-shadow:0 0 60px rgba(184,111,214,.7)}}
 .pod .ch{font:900 clamp(30px,6vw,64px)/1.1 var(--hd);color:#fff;text-shadow:0 0 30px var(--pu);margin:6px 0 14px;word-break:break-word}
 .pod div{font:700 20px var(--hd)}
+/* трансляция */
+#bracket{display:flex;flex-direction:column;gap:18px}
+#win{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pz{display:flex;align-items:center;gap:.7em;padding:12px;border:1px solid var(--line);border-radius:6px;background:rgba(22,22,27,.9);min-width:0}
+.pz i{font-style:normal;font-size:28px;line-height:1}.pz div{min-width:0}
+.pz small{display:block;font:12px var(--mono);color:var(--pu2);text-transform:uppercase;letter-spacing:.1em}
+.pz b{display:block;font:900 20px/1.15 var(--hd);overflow-wrap:anywhere}
+.pz.no{opacity:.55}.pz.no b{font-weight:500;color:var(--mut)}
+.pz.ch{border-color:var(--pu);background:var(--pu);color:#16041d;animation:glow 2s infinite alternate}.pz.ch small{color:#16041d}
+#arena{display:flex;flex-direction:column;gap:10px;min-width:0}
+.vid{position:relative;aspect-ratio:16/9;background:#050506;border:1px solid var(--pu);border-radius:6px;overflow:hidden;display:grid;place-items:center}
+.vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.vid.fill video{object-fit:cover}
+.vid .off{font:900 clamp(40px,12vh,130px)/1 var(--hd);color:var(--pu);opacity:.5}
+body:not(.host) .vid{display:none}
+.vt{position:absolute;z-index:3;left:0;right:0;top:0;padding:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;background:linear-gradient(#0e0e10ee,transparent);transition:opacity .3s}
+.vt button,.vt select{font:700 12px var(--mono);padding:9px 11px;min-height:38px;max-width:230px;clip-path:none}
+.vt select{background:#16161b;color:#fff;border:1px solid var(--pu);border-radius:4px}
+.vt button.on{background:var(--pu);color:#16041d}
+.pq{position:absolute;z-index:2;inset:0;background:#0e0e10;display:flex;align-items:center;justify-content:center;gap:24px;padding:60px 20px 14px;font:700 14px/1.5 var(--mono)}
+.pq p{max-width:330px;margin:0;overflow-wrap:anywhere}#pqr{background:#fff;padding:8px;flex:none}
+#pqr img,#pqr canvas{width:min(24vh,170px)!important;height:auto!important;display:block}
+.ban{position:absolute;z-index:4;left:0;right:0;bottom:0;padding:2vh 1vw;background:var(--pu);color:#16041d;text-align:center;font:700 16px var(--mono);animation:chipin .6s cubic-bezier(.2,1.4,.4,1)}
+.ban b{display:block;font:900 clamp(22px,5vh,60px)/1.1 var(--hd);overflow-wrap:anywhere}
+.duel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);border:1px solid var(--pu);border-radius:6px;overflow:hidden}
+.duel>div{display:flex;align-items:center;padding:12px;font:900 18px/1.1 var(--hd);background:var(--pu);color:#16041d;overflow-wrap:anywhere;min-width:0}
+.duel>div:last-child{background:var(--lil);justify-content:flex-end;text-align:right}
+.duel>.vs{background:#0e0e10;color:#fff;flex-direction:column;justify-content:center}
+.duel .vs small{font:700 11px var(--mono);color:var(--pu2);white-space:nowrap}
+#nxt{text-align:center;font:13px var(--mono);color:var(--mut);min-height:1.5em}#nxt b{color:#fff}
+.m.cur{border-color:var(--hot);box-shadow:0 0 22px rgba(255,61,129,.45)}
+.host .m.live .mh{cursor:pointer}
+#fin .br{overflow:visible}
+body.idle{cursor:none}.idle .vt:not(:focus-within){opacity:0;pointer-events:none}.idle .pl button,.idle[data-phase=bracket] .tools{visibility:hidden}
+@media (max-width:899px),(max-aspect-ratio:4/3){#fin .br{flex-direction:column}.pz{flex-direction:column;text-align:center;padding:10px 4px}.pz b{font-size:14px}#arena{order:-1}}
+/* страница телефона-камеры */
+#camp{position:fixed;inset:0;z-index:40;background:#000;display:grid;place-items:end center}
+#camp video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#camp>div{position:relative;width:100%;padding:14px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;background:#0e0e10cc}
+#camst{flex-basis:100%;text-align:center;font:700 14px var(--mono)}
 /* overlays */
 .cd{position:fixed;inset:0;z-index:50;display:none;place-items:center;pointer-events:none;background:radial-gradient(circle,rgba(14,14,16,.55),rgba(14,14,16,.9))}
 .cd.show{display:grid}
@@ -142,25 +182,29 @@ button.big{font-size:clamp(13px,2vh,20px);padding:1.6vh 2.4vw}
 .chip{font-size:clamp(11px,1.8vh,16px);padding:.5vh .9vw}
 .box{margin:0;padding:1.4vh 1.4vw;max-width:min(560px,90vw)}
 .box input{font-size:clamp(14px,2.4vh,22px);padding:1.2vh}
-/* сетка на один экран: верхняя слева, нижняя справа */
-#bracket{flex:1;min-height:0;display:grid;grid-template-columns:4fr 3fr;grid-template-rows:auto auto 1fr;column-gap:2vw;row-gap:0}
-#bracket>.pod{grid-column:1/-1;grid-row:1;margin:0 auto 1vh;padding:1vh 2vw;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.4vh 2vw;max-width:none;width:100%}
-#bracket>.pod .ch{font-size:clamp(22px,5vh,56px);margin:0}
-#bracket>.pod div{font-size:clamp(12px,2.4vh,22px)}
-#bracket>h2{margin:0 0 1vh;font-size:clamp(14px,2.6vh,26px)}
-#bracket>h2:first-of-type{grid-column:1;grid-row:2}
-#bracket>h2:nth-of-type(2){grid-column:2;grid-row:2}
-#bracket>h2:first-of-type+.br{grid-column:1;grid-row:3}
-#bracket>h2:nth-of-type(2)+.br{grid-column:2;grid-row:3}
-.br{gap:1vw;overflow:visible;min-height:0;padding:0}
-.col{min-width:0;gap:1vh}
-.col>b{font-size:clamp(9px,1.4vh,13px)}
-.mh{padding:.4vh .6vw;font-size:clamp(8px,1.3vh,12px)}
-.pl{padding:.7vh .6vw;min-height:0;gap:.4vw}
-.pl .nm{font-size:clamp(11px,2vh,19px)}
-.pl .sd{font-size:clamp(8px,1.3vh,12px);min-width:2.2vw}
-.pl button{padding:.5vh .6vw;font-size:clamp(8px,1.3vh,12px)}
-.rt{padding:.3vh .6vw;font-size:clamp(7px,1.1vh,11px)}
+/* трансляция на один экран: победители / сетка-видео-сетка / финалы */
+#bracket{flex:1;min-height:0;display:grid;grid-template-columns:27vw minmax(0,1fr) 27vw;grid-template-rows:auto minmax(0,1fr) auto;gap:1.2vh 1.2vw}
+body[data-phase=bracket] main{padding:1.2vh 1.4vw}
+body.host[data-phase=bracket] #stage{display:none}
+#win,#fin{grid-column:1/-1}
+#left{grid-column:1;grid-row:2}#arena{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
+#win{gap:1.2vw}
+.pz{padding:.8vh 1.2vw}.pz i{font-size:3.6vh}.pz b{font-size:clamp(13px,2.7vh,32px)}.pz small{font-size:clamp(9px,1.35vh,13px)}
+.side{display:flex;flex-direction:column;min-height:0}
+.side h2,#fin h2{margin:0 0 .8vh;font-size:clamp(13px,2.1vh,24px)}
+.br{flex:1;gap:.7vw;overflow:visible;min-height:0;padding:0}
+.col{min-width:0;gap:.8vh}
+.col>b{font-size:clamp(9px,1.3vh,13px)}
+.mh{padding:.35vh .5vw;font-size:clamp(8px,1.25vh,12px)}
+.pl{padding:.5vh .5vw;min-height:4vh;gap:.3vw}
+.pl .nm{font-size:clamp(11px,1.85vh,20px);line-height:1.12;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+.pl .sd{font-size:clamp(8px,1.2vh,12px);min-width:1.4vw}
+.pl button{padding:.5vh .5vw;font-size:clamp(9px,1.3vh,13px)}
+.rt{padding:.25vh .5vw;font-size:clamp(7px,1.1vh,11px)}
+#fin .pl .nm{font-size:clamp(12px,2.1vh,22px)}
+#arena{gap:.8vh}.vid{flex:1;min-height:0;aspect-ratio:auto}
+.duel>div{padding:1vh 1vw;font-size:clamp(14px,2.7vh,32px)}.duel .vs{font-size:clamp(14px,2.6vh,30px)}
+#nxt{font-size:clamp(10px,1.6vh,16px)}
 /* жеребьёвка */
 .rev .big{font-size:clamp(70px,24vh,230px);margin:0}
 .rev .lab{font-size:clamp(12px,2.2vh,20px)}
@@ -169,14 +213,13 @@ button.big{font-size:clamp(13px,2vh,20px);padding:1.6vh 2.4vw}
 .seed{padding:1.4vh 1vw;font-size:clamp(14px,2.8vh,26px);overflow:hidden;text-overflow:ellipsis}
 }
 #toast{position:fixed;left:50%;bottom:3vh;transform:translateX(-50%);z-index:90;background:#16161b;border:1px solid var(--hot);color:#fff;padding:12px 18px;border-radius:6px;font:700 14px var(--mono);max-width:90vw;display:none;box-shadow:0 0 30px rgba(255,61,129,.4)}#toast.show{display:block}@media (min-width:900px) and (min-aspect-ratio:4/3){
-.col{position:relative;padding-top:3.4vh}
+.col{position:relative;padding-top:2.4vh}
 .col>b{position:absolute;top:0;left:0;white-space:nowrap}
-#bracket .pl .nm{text-overflow:clip}
 }
 </style></head><body data-phase="idle">
 <header>
   <div class="logo">ROBO<span>/</span>ARENA</div>
-  <div class="tag">робо-бои · 1 vs 1 · double elimination · v11</div>
+  <div class="tag">робо-бои · 1 vs 1 · double elimination · v12</div>
   <div class="sp"></div>
   <div class="tools hidden" id="tools">
     <button class="g" id="undo">↩ отменить</button>
@@ -210,7 +253,23 @@ button.big{font-size:clamp(13px,2vh,20px);padding:1.6vh 2.4vw}
     <div class="cnt regonly pnl">заявок:<b id="cnt">0</b></div>
     <div class="names regonly pnl" id="names"></div>
   </section>
-  <section id="bracket"></section>
+  <section id="bracket">
+    <div id="win"></div>
+    <div id="left" class="side"></div>
+    <div id="arena">
+      <div class="vid" id="vid">
+        <div class="off">VS</div>
+        <video id="v" autoplay muted playsinline class="hidden"></video>
+        <div class="pq hidden" id="pq"><div id="pqr"></div><p id="pqt"></p></div>
+        <div class="ban hidden" id="ban"></div>
+        <div class="vt"><button class="g" id="bcam">камера usb</button><button class="g" id="bph">телефон wi-fi</button><select id="dev" class="hidden" aria-label="Камера"></select><button class="g" id="bfill">заполнить</button><button class="g" id="bfs">во весь экран</button></div>
+      </div>
+      <div class="duel"><div id="da"></div><div class="vs">VS<small id="dm"></small></div><div id="db"></div></div>
+      <div id="nxt"></div>
+    </div>
+    <div id="right" class="side"></div>
+    <div id="fin"></div>
+  </section>
 </main>
 <div class="cd" id="cd"><div class="ring"></div><div class="n" id="cdn">10</div><div class="lab">регистрация закрывается</div></div>
 <div class="ov" id="ov"></div>
@@ -227,6 +286,7 @@ button.big{font-size:clamp(13px,2vh,20px);padding:1.6vh 2.4vw}
   <div class="lab">// нужна настройка</div>
   <div class="box">Откройте файл <b>config.js</b> и вставьте данные вашего проекта Firebase, затем загрузите файл заново.</div>
 </div></div>
+<div id="camp" class="hidden"><video id="cv" autoplay muted playsinline></video><div><div id="camst" role="status">Нажмите «включить камеру»</div><button id="camgo">включить камеру</button><button class="g" id="camflip">сменить камеру</button></div></div>
 <div id="toast"></div>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
@@ -235,6 +295,7 @@ import {getAuth,signInWithEmailAndPassword,onAuthStateChanged} from 'https://www
 import {FIREBASE_CONFIG,REG_SECONDS} from './config.js';
 
 const HOST=new URLSearchParams(location.search).has('host');
+const CAM=!HOST&&new URLSearchParams(location.search).has('cam');
 const JOIN=location.origin+location.pathname;
 const IDS=['W1','W2','W3','W4','W5','W6','W7','L1','L2','L3','L4','L5','L6','F'];
 /* маршруты: куда идёт победитель (win) и проигравший (lose): [матч, слот] */
@@ -254,6 +315,9 @@ const RT={
   L6:{win:['F','b']}
 };
 const NUM={W1:'M1',W2:'M2',W3:'M3',W4:'M4',W5:'M5',W6:'M6',W7:'M7',L1:'M8',L2:'M9',L3:'M10',L4:'M11',L5:'M12',L6:'M13',F:'M14'};
+
+/* порядок боёв: по нему выбирается текущий и следующий */
+const ORDER=['W1','W2','W3','W4','L3','W5','W6','L1','L2','L4','W7','L5','L6','F'];
 
 const cfgOk=FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey&&!String(FIREBASE_CONFIG.apiKey).includes('ВСТАВЬТЕ');
 let db=null,auth=null;
@@ -288,7 +352,7 @@ function fanfare(){[523,659,784,1047].forEach((f,i)=>beep(f,.25,.18,'triangle',i
 async function hStart(){
   if(!isHost||!S||!(S.phase==='idle'||S.phase==='closed'))return;
   HIST=[];saveHist();
-  await update(ref(db,'t'),{phase:'reg',deadline:Date.now()+off+REG_SECONDS*1000,regSeconds:REG_SECONDS,total:null,picked:null,matches:null,places:null});
+  await update(ref(db,'t'),{phase:'reg',deadline:Date.now()+off+REG_SECONDS*1000,regSeconds:REG_SECONDS,total:null,picked:null,matches:null,places:null,cur:null});
 }
 async function hQuick(){
   if(!isHost||!S||S.phase!=='reg')return;
@@ -304,7 +368,7 @@ async function hDraw(){
   const p=names.slice(0,8),matches={};
   for(let n=0;n<4;n++)matches['W'+(n+1)]={a:p[2*n],b:p[2*n+1]};
   pushHist({kind:'draw'});
-  await update(ref(db,'t'),{phase:'bracket',picked:p,matches,places:null,total:S.players.length});
+  await update(ref(db,'t'),{phase:'bracket',picked:p,matches,places:null,cur:null,total:S.players.length});
 }
 async function hWin(mid,side){
   if(!isHost||!S||!S.matches)return;
@@ -317,15 +381,17 @@ async function hWin(mid,side){
   if(r.lose)u['matches/'+r.lose[0]+'/'+r.lose[1]]=l;
   if(mid==='F'){u['places/p1']=w;u['places/p2']=l}
   if(mid==='L6')u['places/p3']=l;
+  u.cur=null;
   await update(ref(db,'t'),u);
 }
 async function hUndo(){
   if(!isHost||!HIST.length)return;
   const e=HIST.pop();saveHist();
-  if(e.kind==='draw'){await update(ref(db,'t'),{phase:'closed',picked:null,matches:null,places:null});return}
+  if(e.kind==='draw'){await update(ref(db,'t'),{phase:'closed',picked:null,matches:null,places:null,cur:null});return}
   const pl=e.places||{};
-  await update(ref(db,'t'),{matches:e.matches,places:{p1:pl['1']||null,p2:pl['2']||null,p3:pl['3']||null}});
+  await update(ref(db,'t'),{matches:e.matches,cur:null,places:{p1:pl['1']||null,p2:pl['2']||null,p3:pl['3']||null}});
 }
+async function hCur(mid){if(isHost&&S&&S.matches&&S.matches[mid].a&&S.matches[mid].b&&!S.matches[mid].w)await update(ref(db,'t'),{cur:mid})}
 let resetArm=0;
 async function hReset(){
   if(!isHost){toast('Сначала войдите как хост');return}
@@ -471,8 +537,9 @@ function renderJoin(){
 
 /* ---------- сетка ---------- */
 function card(id){
-  const m=S.matches[id],c=el('div','m'+(m.a&&m.b&&!m.w?' live':''));
-  const h=el('div','mh');h.append(el('span','',NUM[id]),el('span','st',m.w?'завершён':(m.a&&m.b?'● в бою':'ожидание')));c.append(h);
+  const m=S.matches[id],c=el('div','m'+(m.a&&m.b&&!m.w?' live':'')+(id===curId()?' cur':''));
+  const h=el('div','mh');h.append(el('span','',NUM[id]),el('span','st',m.w?'завершён':(id===curId()?'● в бою':(m.a&&m.b?'готов':'ожидание'))));c.append(h);
+  if(HOST){h.title='Показать этот бой на арене';h.onclick=()=>G(hCur)(id)}
   ['a','b'].forEach(s=>{
     const nm=m[s],r=el('div','pl'+(m.w?(m.w===nm?' w':' l'):''));
     const sd=nm?S.picked.indexOf(nm)+1:0;
@@ -488,23 +555,138 @@ function card(id){
   return c;
 }
 function col(title,ids){const c=el('div','col');c.append(el('b','',title));ids.forEach(i=>c.append(card(i)));return c}
-let brSig='';
+let brSig='',champ='';
+const ready=()=>ORDER.filter(i=>{const m=S.matches[i];return m.a&&m.b&&!m.w});
+const curId=()=>{const q=ready();return q.includes(T.cur)?T.cur:(q[0]||null)};
 function renderBracket(){
-  const sig=JSON.stringify([S.matches,S.places,S.picked,isHost]);if(sig===brSig)return;brSig=sig;
-  const B=$('bracket');B.textContent='';
+  const sig=JSON.stringify([S.matches,S.places,S.picked,isHost,T.cur]);if(sig===brSig)return;brSig=sig;
+  ['win','left','right','fin','nxt'].forEach(i=>{$(i).textContent=''});
   if(!S.matches)return;
   const p=S.places;
-  if(p['1']){
-    const b=el('div','pod');
-    b.append(el('div','kick','// чемпион'),el('div','ch','🏆 '+p['1']),el('div','','🥈 2 место: '+p['2']));
-    if(p['3'])b.append(el('div','','🥉 3 место: '+p['3']));
-    B.append(b);
-    if(HOST)fanfare();
-  }else if(p['3']){B.append(el('div','pod',''));B.lastChild.append(el('div','','🥉 3 место: '+p['3']))}
-  B.append(el('h2','','верхняя сетка'));
-  const a=el('div','br');a.append(col('раунд 1',['W1','W2','W3','W4']),col('полуфинал',['W5','W6']),col('финал верхней',['W7']),col('гранд-финал',['F']));B.append(a);
-  B.append(el('h2','','нижняя сетка'));
-  const l=el('div','br');l.append(col('раунд 1',['L1','L2','L3']),col('полуфинал',['L4','L5']),col('финал нижней',['L6']));B.append(l);
+  [['1','🏆','чемпион'],['2','🥈','2 место'],['3','🥉','3 место']].forEach(([k,ic,t])=>{
+    const b=el('div','pz'+(p[k]?(k==='1'?' ch':''):' no')),d=el('div');d.append(el('small','',t),el('b','',p[k]||'ещё не решено'));b.append(el('i','',ic),d);$('win').append(b)});
+  if(HOST&&p['1']&&champ!==p['1'])fanfare();champ=p['1']||'';
+  const side=(id,t,...c)=>{const b=el('div','br');b.append(...c);$(id).append(el('h2','',t),b)};
+  side('left','верхняя сетка',col('раунд 1',['W1','W2','W3','W4']),col('полуфинал',['W5','W6']));
+  side('right','нижняя сетка',col('раунд 1',['L1','L2','L3']),col('полуфинал',['L4','L5']));
+  side('fin','финальные игры',col('финал верхней',['W7']),col('финал нижней',['L6']),col('гранд-финал',['F']));
+  const c=curId(),m=c&&S.matches[c],q=ready().filter(i=>i!==c)[0];
+  $('da').textContent=m?m.a:(p['1']||'—');$('db').textContent=m?m.b:(p['2']||'—');
+  $('dm').textContent=c?(c==='F'?'гранд-финал':NUM[c]):(p['1']?'турнир окончен':'');
+  if(q)$('nxt').append('следующий бой: ',el('b','',S.matches[q].a+' – '+S.matches[q].b));
+}
+let prevM=null,banT=0;
+function banner(){
+  const M=S.matches;
+  if(M&&prevM)IDS.forEach(i=>{if(M[i].w&&!prevM[i].w&&prevM[i].a===M[i].a&&prevM[i].b===M[i].b){
+    const b=$('ban');b.textContent='';b.append(i==='F'?'чемпион турнира':'победа',el('b','',M[i].w));b.classList.remove('hidden');
+    clearTimeout(banT);banT=setTimeout(()=>b.classList.add('hidden'),8000)}});
+  if(!M)$('ban').classList.add('hidden');
+  prevM=M;
+}
+
+/* ---------- видео на экране хоста ---------- */
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+const RTC={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
+let vMode='',vStream=null,pc=null,req='',lastOffer='';
+function showV(st){const v=$('v');v.srcObject=st;v.classList.toggle('hidden',!st);if(st)v.play().catch(()=>{})}
+function vOff(){
+  if(vStream)vStream.getTracks().forEach(t=>t.stop());vStream=null;
+  if(pc)pc.close();pc=null;lastOffer='';req='';showV(null);vMode='';
+  $('pq').classList.add('hidden');$('dev').classList.add('hidden');$('bcam').classList.remove('on');$('bph').classList.remove('on');
+}
+const camErr=e=>({NotFoundError:'Камера не найдена. Для Sony сначала запустите программу-вебкамеру',NotReadableError:'Камера занята другой программой, закройте её',NotAllowedError:'Доступ к камере запрещён: разрешите его значком слева от адреса',OverconstrainedError:'Выбранная камера отключена'}[e&&e.name]||'Камера не включилась: '+((e&&e.message)||e));
+async function camOn(id){
+  vOff();vMode='cam';$('bcam').classList.add('on');
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:false,video:{width:{ideal:1920},height:{ideal:1080},...(id?{deviceId:{exact:id}}:{})}});
+    if(vMode!=='cam'){st.getTracks().forEach(t=>t.stop());return}
+    vStream=st;showV(st);const tr=st.getVideoTracks()[0],cur=tr.getSettings().deviceId;ls('arenaVideo','cam:'+cur);
+    tr.onended=()=>{if(vStream===st){vOff();toast('Камера отключилась. Проверьте кабель и нажмите «камера usb»')}};
+    const L=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'),s=$('dev');s.textContent='';
+    L.forEach((d,i)=>{const o=el('option','',d.label||'Камера '+(i+1));o.value=d.deviceId;o.selected=d.deviceId===cur;s.append(o)});
+    s.classList.remove('hidden');
+  }catch(e){vOff();toast(camErr(e))}
+}
+/* телефон: экран пишет запрос в t/rtc, телефон отвечает предложением, видео идёт напрямую */
+const rtcErr=e=>toast('Телефон не подключить: '+(String(e&&(e.code||e.message)).toLowerCase().includes('permission')?'Rules в Firebase не разрешают хосту запись в t/rtc':((e&&e.message)||e)));
+async function phOn(){
+  vOff();vMode='phone';ls('arenaVideo','phone');$('bph').classList.add('on');
+  $('pq').classList.remove('hidden');$('pqr').textContent='';const u=JOIN+'?cam';
+  if(window.QRCode)new QRCode($('pqr'),{text:u,width:340,height:340});
+  $('pqt').textContent='Откройте на телефоне '+u+', войдите как хост и включите камеру. Телефон и этот компьютер должны быть в одном Wi-Fi.';
+  await askPhone();
+}
+async function askPhone(){req=Math.random().toString(36).slice(2);lastOffer='';try{await set(ref(db,'t/rtc'),{req})}catch(e){rtcErr(e)}}
+const iceDone=p=>new Promise(r=>{if(p.iceGatheringState==='complete')return r();p.addEventListener('icegatheringstatechange',()=>{if(p.iceGatheringState==='complete')r()});setTimeout(r,2500)});
+async function onRtcScreen(x){
+  if(vMode!=='phone'||!isHost)return;
+  if(!x){if(!pc||pc.connectionState!=='connected')askPhone();return}
+  if(x.req!==req||!x.offer||x.offer===lastOffer)return;
+  lastOffer=x.offer;if(pc)pc.close();const p=pc=new RTCPeerConnection(RTC);
+  p.ontrack=e=>{if(p!==pc)return;try{e.receiver.jitterBufferTarget=0}catch(_){}showV(e.streams[0]||new MediaStream([e.track]))};
+  p.onconnectionstatechange=()=>{if(p!==pc)return;const c=p.connectionState;
+    if(c==='connected')$('pq').classList.add('hidden');
+    if(c==='failed'){showV(null);$('pq').classList.remove('hidden');toast('Связь с телефоном не установилась. Проверьте, что оба устройства в одном Wi-Fi и сеть не гостевая');askPhone()}};
+  try{
+    await p.setRemoteDescription({type:'offer',sdp:x.offer});await p.setLocalDescription(await p.createAnswer());await iceDone(p);
+    if(p===pc)await update(ref(db,'t/rtc'),{answer:p.localDescription.sdp,for:x.oid});
+  }catch(e){if(p===pc)rtcErr(e)}
+}
+function buildVideo(){
+  $('bcam').onclick=()=>{if(vMode==='cam'){vOff();ls('arenaVideo',null)}else camOn()};
+  $('bph').onclick=()=>{if(vMode==='phone'){vOff();ls('arenaVideo',null)}else phOn()};
+  $('dev').onchange=e=>camOn(e.target.value);
+  const f=on=>{$('vid').classList.toggle('fill',on);$('bfill').classList.toggle('on',on)};f(ls('arenaFill')==='1');
+  $('bfill').onclick=()=>{const on=!$('vid').classList.contains('fill');f(on);ls('arenaFill',on?'1':null)};
+  $('bfs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('Нажмите F11'))};
+  if(matchMedia('(hover:hover)').matches){let t;const w=()=>{document.body.classList.remove('idle');clearTimeout(t);t=setTimeout(()=>document.body.classList.add('idle'),4000)};['pointermove','pointerdown','keydown'].forEach(n=>addEventListener(n,w));w()}
+}
+let vBoot=false;
+function bootVideo(){ /* после входа хоста вернуть прошлый источник */
+  if(vBoot)return;vBoot=true;onValue(ref(db,'t/rtc'),s=>onRtcScreen(s.val()));
+  const m=ls('arenaVideo')||'';if(m==='phone')phOn();else if(m.startsWith('cam:'))camOn(m.slice(4));
+}
+
+/* ---------- телефон как камера: ?cam ---------- */
+let cs=null,cpc=null,face='environment',lastReq='',rx=null,oid='';
+const camSay=t=>{$('camst').textContent=t};
+async function camStart(){
+  try{
+    if(cs)cs.getTracks().forEach(t=>t.stop());
+    cs=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:face,width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}}});
+    $('cv').srcObject=cs;$('camgo').classList.add('hidden');wake();
+    const sn=cpc&&cpc.getSenders()[0];
+    if(sn&&cpc.connectionState==='connected')await sn.replaceTrack(cs.getVideoTracks()[0]);else{lastReq='';camOffer()}
+  }catch(e){$('camgo').classList.remove('hidden');camSay(camErr(e))}
+}
+async function wake(){try{await navigator.wakeLock.request('screen')}catch(e){}}
+async function camOffer(){
+  if(!cs||!isHost)return;
+  if(!rx||!rx.req){camSay('Камера готова. На экране арены нажмите «телефон wi-fi»');return}
+  if(rx.req===lastReq)return;lastReq=rx.req;const my=rx.req;
+  if(cpc)cpc.close();const p=cpc=new RTCPeerConnection(RTC),tr=cs.getVideoTracks()[0];tr.contentHint='motion';
+  const sn=p.addTrack(tr,cs);camSay('Подключаемся к экрану…');
+  p.onconnectionstatechange=()=>{if(p!==cpc)return;const c=p.connectionState;
+    if(c==='connected'){camSay('● в эфире. Не закрывайте страницу и не гасите экран');const q=sn.getParameters();if(q.encodings&&q.encodings[0]){q.encodings[0].maxBitrate=8e6;sn.setParameters(q).catch(()=>{})}}
+    if(c==='disconnected')camSay('Связь прервалась, ждём…');
+    if(c==='failed'){camSay('Связь потеряна, пробуем снова…');setTimeout(()=>{if(p===cpc){lastReq='';camOffer()}},2000)}};
+  try{await p.setLocalDescription(await p.createOffer());await iceDone(p);
+    if(p!==cpc)return;oid=Math.random().toString(36).slice(2);await set(ref(db,'t/rtc'),{req:my,oid,offer:p.localDescription.sdp});
+  }catch(e){camSay('Не получилось: '+((e&&e.code)||(e&&e.message)||e))}
+}
+async function onRtcPhone(x){
+  rx=x;if(!x){if(!cpc||cpc.connectionState!=='connected')camOffer();return}
+  if(x.answer&&x.for===oid&&cpc&&cpc.signalingState==='have-local-offer'){try{await cpc.setRemoteDescription({type:'answer',sdp:x.answer})}catch(e){camSay('Не получилось: '+e.message)}return}
+  camOffer();
+}
+let cBoot=false;
+function buildCam(){
+  $('camp').classList.remove('hidden');$('login').classList.add('show');
+  $('lgo').onclick=doLogin;$('lpass').onkeydown=e=>{if(e.key==='Enter')doLogin()};
+  $('camgo').onclick=camStart;$('camflip').onclick=()=>{face=face==='user'?'environment':'user';camStart()};
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cs){if(cs.getVideoTracks()[0].readyState==='ended')camStart();else wake()}});
+  onAuthStateChanged(auth,u=>{isHost=!!u;$('login').classList.toggle('show',!isHost);if(isHost&&!cBoot){cBoot=true;onValue(ref(db,'t/rtc'),s=>onRtcPhone(s.val()))}});
 }
 
 /* ---------- жеребьёвка: заявки → выбор 8 → сетка ---------- */
@@ -543,7 +725,7 @@ async function runReveal(){
 /* ---------- главный цикл ---------- */
 function render(){
   document.body.dataset.phase=S.phase;
-  updateNames();renderBracket();renderJoin();updateHostBtns();tickTimer();
+  updateNames();renderBracket();banner();renderJoin();updateHostBtns();tickTimer();
   if(HOST&&isHost){
     if(T.phase==='reg'&&S.phase==='closed'&&closedKey!==S.deadline){
       closedKey=S.deadline;
@@ -569,12 +751,14 @@ function rebuild(){
 function start(){
   db=getDatabase(initializeApp(FIREBASE_CONFIG));
   auth=getAuth();
+  if(CAM){buildCam();return}
   buildStatic();
+  if(HOST)buildVideo();
   onValue(ref(db,'.info/serverTimeOffset'),s=>{off=s.val()||0;rebuild()});
   onValue(ref(db,'t'),s=>{T=s.val()||{};rebuild()});
   onValue(ref(db,'players'),s=>{P=s.val()||{};rebuild()});
   if(HOST){
-    onAuthStateChanged(auth,u=>{isHost=!!u;if(u)toast('Вы вошли как '+u.email,3500);$('login').classList.toggle('show',!isHost);if(S){brSig='';render()}});
+    onAuthStateChanged(auth,u=>{isHost=!!u;if(u)toast('Вы вошли как '+u.email,3500);$('login').classList.toggle('show',!isHost);if(S){brSig='';render()}if(isHost)bootVideo()});
   }
   setInterval(tickTimer,100);
 }
