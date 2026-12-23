@@ -315,8 +315,11 @@ async function hUndo(){
 async function hReset(){
   if(!isHost)return;
   if(!confirm('Сбросить турнир и список имён?'))return;
-  await set(ref(db,'players'),null);
-  await set(ref(db,'t'),{phase:'idle',regSeconds:REG_SECONDS});
+  try{
+    const u={};Object.keys(P).forEach(k=>{u[k]=null});
+    if(Object.keys(u).length)await update(ref(db,'players'),u);
+    await set(ref(db,'t'),{phase:'idle',regSeconds:REG_SECONDS});
+  }catch(e){alert('Не удалось сбросить: '+(e&&e.message||e));return}
   HIST=[];saveHist();animKey=null;closedKey=null;shown.clear();$('names').textContent='';
 }
 async function hKick(name){
