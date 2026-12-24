@@ -128,13 +128,12 @@ body:not(.host):not(.screen) .vid{display:none}
 #fin .br{overflow:visible}
 .pips{display:flex;gap:5px;flex:none}.pips i{width:clamp(11px,1.7vh,18px);height:clamp(11px,1.7vh,18px);border-radius:50%;border:2px solid var(--pu2)}.pips i.on{background:var(--ok);border-color:var(--ok)}
 .cap>b{display:block;font:700 clamp(9px,1.3vh,13px) var(--mono);color:var(--pu2);text-transform:uppercase;letter-spacing:.12em;margin-bottom:.5vh}.cap .m{border-color:var(--pu)}
-/* углы: слева синий шарик, справа красный */
+/* углы: слева синий, справа красный */
 :root{--cb:#1466e0;--cb2:#5fa8ff;--cr:#d8152f;--cr2:#ff6b7c}
 .duel{background:#0e0e10}
 #arena .duel>#da,#arena .duel>#db{color:#fff;gap:.55em;text-shadow:0 1px 3px rgba(0,0,0,.35)}
 #arena .duel>#da{background:linear-gradient(90deg,#0c49ab,var(--cb));clip-path:polygon(0 0,100% 0,calc(100% - 1em) 100%,0 100%);padding-right:1.5em}
 #arena .duel>#db{background:linear-gradient(270deg,#a00d20,var(--cr));clip-path:polygon(1em 0,100% 0,100% 100%,0 100%);padding-left:1.5em}
-.duel svg{flex:none;width:1.25em;height:1.9em;margin:-.3em 0}#da svg{color:var(--cb2)}#db svg{color:var(--cr2)}
 .duel .med{flex:none;display:grid;justify-items:center;line-height:1;font-size:1.5em}.duel .med small{font:700 .42em/1.1 var(--mono);white-space:nowrap;margin-top:.2em}
 .duel span.nm{min-width:0}.duel span.lg{font-size:.78em}
 @media(min-width:900px){.host .side .rt{display:none}}
@@ -287,7 +286,7 @@ body.host[data-phase=bracket] #stage,body.screen[data-phase=bracket] #stage{disp
 </style></head><body data-phase="idle">
 <header>
   <div class="logo">ROBO<span>/</span>ARENA</div>
-  <div class="tag">робо-бои · 1 vs 1 · double elimination · v25</div>
+  <div class="tag">робо-бои · 1 vs 1 · double elimination · v26</div>
   <div class="sp"></div>
   <div class="tools hidden" id="tools">
     <a id="toscr" target="_blank" href="?screen">экран зрителей ↗</a>
@@ -374,7 +373,6 @@ body.host[data-phase=bracket] #stage,body.screen[data-phase=bracket] #stage{disp
 </div>
 <div id="ask" class="hidden" role="dialog" aria-modal="true"><div><h3 id="askh"></h3><p id="askp"></p><div class="row"><button class="g" id="askn">Отмена</button><button id="asky"></button></div></div></div>
 <div id="sb" class="onlys"><p id="sbt">Настройка экрана. Зрители не увидят эту панель и мышку после «показать зрителям». Вернуть её: клавиша Esc.</p><button class="g" id="bcam">камера usb</button><select id="dev" class="hidden" aria-label="Камера"></select><button class="g" id="bwin">окно программы</button><button class="g hidden" id="bcrop">обрезать</button><button class="g" id="bsnd">проверить звук</button><button id="bshow">▶ показать зрителям</button></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ball" viewBox="0 0 60 92"><path d="M30 64c-3 8 5 12 1 26" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".85"/><path d="M30 3c15 0 25 11 25 26 0 17-14 31-25 31S5 46 5 29C5 14 15 3 30 3z" fill="currentColor" stroke="#fff" stroke-width="3"/><path d="M24 66l6-7 6 7z" fill="currentColor" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M15 27c0-8 5-14 12-15" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".8"/></symbol></svg>
 <div id="toast"></div>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
@@ -407,7 +405,7 @@ const RT={
 const NUM={W1:'M1',W2:'M2',W3:'M3',W4:'M4',W5:'M5',W6:'M6',W7:'M7',L1:'M8',L2:'M9',L3:'M10',L4:'M11',L5:'M12',L6:'M13',F:'M14'};
 
 /* порядок боёв: по нему выбирается текущий и следующий */
-const ORDER=['W1','W2','W3','W4','L3','W5','W6','L1','L2','L4','W7','L5','L6','F'];
+const ORDER=IDS; /* строго по номерам: M1, M2 … M14 */
 
 const cfgOk=FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey&&!String(FIREBASE_CONFIG.apiKey).includes('ВСТАВЬТЕ');
 let db=null,auth=null;
@@ -812,16 +810,15 @@ function renderBracket(){
   [['2','🥈','2 место'],['1','🏆','победитель'],['3','🥉','3 место']].forEach(([k,ic,t])=>{
     const b=el('div','pz'+(p[k]?(k==='1'?' ch':''):' no')),d=el('div');d.append(el('small','',t),el('b','',p[k]||'ещё не решено'));b.append(el('i','',ic),d);$('win').append(b)});
   const side=(id,t,...c)=>{const b=el('div','br');b.append(...c);$(id).append(el('h2','',t),b)};
-  side('left','верхняя сетка',col('раунд 1',['W1','W2','W3','W4']),col('полуфинал',['W5','W7','W6']));
+  side('left','верхняя сетка',col('раунд 1',['W1','W2','W3','W4']),col('полуфинал',['W5','W6','W7']));
   side('right','нижняя сетка',col('раунд 1',['L1','L2','L3']),col('полуфинал',['L4','L5']));
   side('fin','финальные игры',col('финал нижней · бой за 3-е место',['L6']),col('гранд-финал',['F']));
   const c=curId(),m=c&&S.matches[c],q=ready().filter(i=>i!==c)[0];
-  /* после финала бойцы остаются в своих углах, вместо шарика у каждого медаль */
+  /* после финала бойцы остаются в своих углах, у каждого медаль */
   const F=S.matches.F;[['da','a'],['db','b']].forEach(([id,k])=>{
     const nm=m?m[k]:F.w?F[k]:'',n=el('span','nm'+(nm.length>15?' lg':''),nm||'—');let x;
     if(!m&&F.w){const one=F.w===nm;x=el('span','med',one?'🥇':'🥈');x.append(el('small','',one?'1 место':'2 место'))}
-    else{x=document.createElementNS('http://www.w3.org/2000/svg','svg');x.setAttribute('viewBox','0 0 60 92');x.innerHTML='<use href="#ball"/>'}
-    $(id).textContent='';$(id).append(...(k==='a'?[x,n]:[n,x]))});
+    $(id).textContent='';$(id).append(...(k==='a'?[x,n]:[n,x]).filter(Boolean))});
   $('dm').textContent=c?(c==='F'?'гранд-финал'+(S.matches.F.g?' · игра 2':''):c==='L6'?'бой за 3-е место':NUM[c]):(p['1']?'турнир окончен':'');$('dm').dataset.l=$('dm').textContent;
   if(HOST&&m){$('wa').textContent='победил '+m.a;$('wb').textContent='победил '+m.b}
   if(q)$('nxt').append('следующий бой: ',el('b','',S.matches[q].a+' – '+S.matches[q].b));
