@@ -126,10 +126,14 @@ body:not(.host):not(.screen) .vid{display:none}
 .m.cur{border-color:var(--hot);box-shadow:0 0 22px rgba(255,61,129,.45)}
 .host .m.live .mh{cursor:pointer}
 #fin .br{overflow:visible}
+.pips{display:flex;gap:5px;flex:none}.pips i{width:clamp(11px,1.7vh,18px);height:clamp(11px,1.7vh,18px);border-radius:50%;border:2px solid var(--pu2)}.pips i.on{background:var(--ok);border-color:var(--ok)}
+.cap>b{display:block;font:700 clamp(9px,1.3vh,13px) var(--mono);color:var(--pu2);text-transform:uppercase;letter-spacing:.12em;margin-bottom:.5vh}.cap .m{border-color:var(--pu)}
 /* пульт судьи */
 .ctl{display:grid;grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);gap:8px}
 .ctl button{clip-path:none;padding:11px 10px;font-size:14px;overflow-wrap:anywhere;text-transform:none;letter-spacing:0;min-height:46px}
 #cgo{background:#d0115a;border-color:#d0115a;color:#fff;text-transform:uppercase;min-width:130px}#cgo.on{background:#fff;color:#b00d4a}
+.host #toast{bottom:auto;top:8px;pointer-events:none;border-color:var(--pu)}
+body.picked #wa,body.picked #wb,body.picked .pl button{opacity:.35;pointer-events:none}
 #wa,#wb{background:var(--ok);border-color:var(--ok);color:#052a15}
 #ask{position:fixed;inset:0;z-index:80;background:#08080ae6;display:grid;place-items:center;padding:18px}
 #ask>div{width:min(520px,100%);background:#16161b;border:1px solid var(--pu);border-radius:8px;padding:24px;text-align:center}
@@ -173,6 +177,7 @@ body:not(.host) .onlyh,body:not(.screen) .onlys{display:none!important}
 #gear{font-size:18px;line-height:1;padding:8px 12px}
 #gp{position:fixed;z-index:55;top:70px;right:3vw;width:min(330px,94vw);padding:16px;background:#16161b;border:1px solid var(--pu);border-radius:6px;display:grid;gap:10px;box-shadow:0 10px 50px #000}
 #gp button{width:100%}#gp label{font:13px var(--mono);color:var(--pu2)}#gp p{margin:0;font-size:13px;color:var(--mut)}
+#gp input{width:100%;accent-color:var(--pu);height:34px}
 #gp select{width:100%;margin-top:6px;padding:10px;font:700 15px var(--mono);background:#0b0b0d;color:#fff;border:1px solid var(--pu);border-radius:4px}
 /* страница телефона-камеры */
 #camp{position:fixed;inset:0;z-index:40;background:#000;display:grid;place-items:end center}
@@ -271,10 +276,11 @@ body.host[data-phase=bracket] #stage,body.screen[data-phase=bracket] #stage{disp
 </style></head><body data-phase="idle">
 <header>
   <div class="logo">ROBO<span>/</span>ARENA</div>
-  <div class="tag">робо-бои · 1 vs 1 · double elimination · v22</div>
+  <div class="tag">робо-бои · 1 vs 1 · double elimination · v24</div>
   <div class="sp"></div>
   <div class="tools hidden" id="tools">
     <a id="toscr" target="_blank" href="?screen">экран зрителей ↗</a>
+    <button class="g" id="hsnd" title="Звук на этом пульте" aria-label="Звук на этом пульте">🔊</button>
     <button class="g" id="gear" title="Настройки" aria-label="Настройки">⚙</button>
     <button class="g" id="undo">↩ отменить</button>
     <button class="d" id="reset">сбросить всё</button>
@@ -351,11 +357,12 @@ body.host[data-phase=bracket] #stage,body.screen[data-phase=bracket] #stage{disp
   <p>Для проверки: добавит «Тест 1», «Тест 2»… до 8 участников. Если регистрация закрыта, откроет её.</p>
   <button class="g" id="gclean">Убрать тестовых</button>
   <label>Время боя<select id="gdur"><option value="60">1:00</option><option value="90">1:30</option><option value="120">2:00</option><option value="180">3:00</option><option value="240">4:00</option><option value="300">5:00</option></select></label>
-  <label>Звук на экране зрителей<select id="gsnd"><option value="all">Эффекты и голос</option><option value="fx">Только эффекты</option><option value="off">Выключен</option></select></label>
+  <label>Громкость музыки<input type="range" id="gmus" min="0" max="1" step="0.05"></label>
+  <label>Громкость эффектов и диктора<input type="range" id="gfx" min="0" max="1" step="0.05"></label>
   <p>Новое время действует со следующего запуска LIVE.</p>
 </div>
 <div id="ask" class="hidden" role="dialog" aria-modal="true"><div><h3 id="askh"></h3><p id="askp"></p><div class="row"><button class="g" id="askn">Отмена</button><button id="asky"></button></div></div></div>
-<div id="sb" class="onlys"><p>Настройка экрана. Зрители не увидят эту панель и мышку после «показать зрителям». Вернуть её: клавиша Esc.</p><button class="g" id="bcam">камера usb</button><select id="dev" class="hidden" aria-label="Камера"></select><button class="g" id="bwin">окно программы</button><button class="g hidden" id="bcrop">обрезать</button><button class="g" id="bsnd">проверить звук</button><button id="bshow">▶ показать зрителям</button></div>
+<div id="sb" class="onlys"><p id="sbt">Настройка экрана. Зрители не увидят эту панель и мышку после «показать зрителям». Вернуть её: клавиша Esc.</p><button class="g" id="bcam">камера usb</button><select id="dev" class="hidden" aria-label="Камера"></select><button class="g" id="bwin">окно программы</button><button class="g hidden" id="bcrop">обрезать</button><button class="g" id="bsnd">проверить звук</button><button id="bshow">▶ показать зрителям</button></div>
 <div id="toast"></div>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
@@ -368,7 +375,7 @@ const SCREEN=!HOST&&new URLSearchParams(location.search).has('screen');
 const CAM=!HOST&&!SCREEN&&new URLSearchParams(location.search).has('cam');
 const VIEW=!HOST&&!SCREEN;
 const JOIN=location.origin+location.pathname;
-const IDS=['W1','W2','W3','W4','W5','W6','W7','L1','L2','L3','L4','L5','L6','F','F2'];
+const IDS=['W1','W2','W3','W4','W5','W6','W7','L1','L2','L3','L4','L5','L6','F'];
 /* маршруты: куда идёт победитель (win) и проигравший (lose): [матч, слот] */
 const RT={
   W1:{win:['W5','a'],lose:['L1','a']},
@@ -385,10 +392,10 @@ const RT={
   L5:{win:['L6','b']},
   L6:{win:['F','b']}
 };
-const NUM={W1:'M1',W2:'M2',W3:'M3',W4:'M4',W5:'M5',W6:'M6',W7:'M7',L1:'M8',L2:'M9',L3:'M10',L4:'M11',L5:'M12',L6:'M13',F:'M14',F2:'M15'};
+const NUM={W1:'M1',W2:'M2',W3:'M3',W4:'M4',W5:'M5',W6:'M6',W7:'M7',L1:'M8',L2:'M9',L3:'M10',L4:'M11',L5:'M12',L6:'M13',F:'M14'};
 
 /* порядок боёв: по нему выбирается текущий и следующий */
-const ORDER=['W1','W2','W3','W4','L3','W5','W6','L1','L2','L4','W7','L5','L6','F','F2'];
+const ORDER=['W1','W2','W3','W4','L3','W5','W6','L1','L2','L4','W7','L5','L6','F'];
 
 const cfgOk=FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey&&!String(FIREBASE_CONFIG.apiKey).includes('ВСТАВЬТЕ');
 let db=null,auth=null;
@@ -412,49 +419,53 @@ const pushHist=e=>{HIST.push(e);if(HIST.length>60)HIST.shift();saveHist()};
 /* ---------- звук (только на хосте) ---------- */
 let AC=null;
 function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state==='suspended')AC.resume();return AC}
-document.addEventListener('click',()=>{if(SCREEN)ac()});
-function beep(f=880,d=.12,v=.15,type='square',when=0){
-  if(!SCREEN||sndMode()==='off')return;const c=ac();if(!c)return;
-  const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;
-  const t=c.currentTime+when;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02);
+document.addEventListener('click',()=>{if(SCREEN||HOST)ac()});
+/* Все звуки лежат в sounds.js рядом с этой страницей; грузят его только экран и пульт */
+const sndCfg=()=>({m:.55,f:1,...(T.snd&&typeof T.snd==='object'?T.snd:{})});
+let BUF=null,fxG=null,musG=null,duckG=null,mus={},sndErr=false,screens=0,hostSnd=null;
+/* пульт молчит, если открыт экран зрителей, иначе звук шёл бы дважды; кнопка 🔊 решает вручную */
+const canSnd=()=>SCREEN||(HOST&&(hostSnd===null?!screens:hostSnd));
+async function loadSnd(){
+  await new Promise(ok=>{const x=el('script');x.src='sounds.js?v=23';x.onload=x.onerror=ok;document.head.append(x)});
+  if(!window.ROBO_SND){sndErr=true;const t='Нет файла sounds.js: загрузите его на GitHub в ту же папку, что и index.html';if(SCREEN)$('sbt').textContent=t;else toast(t,15000);return}
+  const c=ac();if(!c)return;
+  const lim=c.createDynamicsCompressor();lim.threshold.value=-6;lim.ratio.value=12;lim.attack.value=.003;lim.release.value=.18;lim.connect(c.destination);
+  fxG=c.createGain();fxG.connect(lim);musG=c.createGain();duckG=c.createGain();musG.connect(duckG);duckG.connect(lim);
+  const out={};for(const n of['three','two','one','go','count','roll','lobby','fight',...Object.keys(ROBO_SND.d)]){if(out[n])continue;
+    const b=atob(ROBO_SND.d[n]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+    try{out[n]=await c.decodeAudioData(u.buffer)}catch(e){console.error(n,e)}BUF=out}
+  ROBO_SND.d=null;
 }
-
-/* Звуки боя собраны из генераторов, готовых записей нет */
-function mkSnd(c,out){
-  const len=c.sampleRate*2,nb=c.createBuffer(1,len,c.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<len;i++)nd[i]=Math.random()*2-1;
-  const ir=c.createBuffer(2,c.sampleRate*2.2,c.sampleRate);for(let h=0;h<2;h++){const d=ir.getChannelData(h);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3.2)}
-  const comp=c.createDynamicsCompressor();comp.threshold.value=-10;comp.ratio.value=4;comp.attack.value=.002;
-  const lim=c.createWaveShaper(),cv=new Float32Array(2049);for(let i=0;i<2049;i++)cv[i]=Math.tanh((i/1024-1)*1.6)*.95;lim.curve=cv;comp.connect(lim);lim.connect(out);
-  const bus=c.createGain(),rev=c.createConvolver(),wet=c.createGain();rev.buffer=ir;wet.gain.value=.3;bus.connect(comp);bus.connect(rev);rev.connect(wet);wet.connect(comp);
-  const env=(t,v,d,a=.003)=>{const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);g.connect(bus);return g};
-  const osc=(type,f,t,d,v,f2,a)=>{const o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+Math.min(d,.35));o.connect(env(t,v,d,a));o.start(t);o.stop(t+d+(a||.003)+.05)};
-  const noise=(ft,f,q,t,d,v,f2,a)=>{const n=c.createBufferSource(),b=c.createBiquadFilter();n.buffer=nb;n.loop=true;b.type=ft;b.Q.value=q;b.frequency.setValueAtTime(f,t);if(f2)b.frequency.exponentialRampToValueAtTime(f2,t+d);n.connect(b);b.connect(env(t,v,d,a));n.start(t);n.stop(t+d+(a||.003)+.05)};
-  const gong=(t,k=1,v=1)=>{[[1,5,.5],[1.48,4.4,.34],[2.03,4,.3],[2.71,3.2,.24],[3.36,2.6,.2],[4.11,2,.15],[5.43,1.4,.12],[6.8,1,.08]].forEach(([m,d,g],i)=>{osc('sine',92*k*m,t,d,g*v,0,.004+i*.012);osc('sine',92*k*m*1.007,t,d*.8,g*v*.6,0,.01)});noise('bandpass',2600,.7,t,1.6,.16*v,700,.05);noise('lowpass',300,1,t,.12,.7*v)};
-  const drum=(t,v=1)=>{osc('sine',150,t,.55,1*v,42);osc('triangle',92,t,.3,.4*v,50);noise('lowpass',900,1,t,.14,.6*v,160)};
-  const bell=(t,v=1)=>[[1,1.3,.35],[1.51,1,.24],[2.32,.8,.2],[3.01,.5,.14],[4.2,.3,.1]].forEach(([m,d,g])=>osc('sine',760*m,t,d,g*v));
-  const hit=(t,root,v=1,d=1.1)=>{[1,1.189,1.498,2,2.378,.5].forEach(m=>{[1,1.006].forEach(z=>{const o=c.createOscillator(),f=c.createBiquadFilter();o.type='sawtooth';o.frequency.value=root*m*z;f.type='lowpass';f.frequency.setValueAtTime(5200,t);f.frequency.exponentialRampToValueAtTime(500,t+d);o.connect(f);f.connect(env(t,.085*v,d,.006));o.start(t);o.stop(t+d+.1)})});drum(t,.8*v);noise('highpass',5000,.7,t,.35,.12*v)};
-  const crowd=(t,d,v=1)=>{noise('bandpass',900,.6,t,d,.3*v,1300,.5);noise('bandpass',1900,.8,t+.15,d*.8,.16*v,1500,.6)};
-  const swoosh=(t,v=1)=>noise('bandpass',300,1.2,t,.3,.3*v,3800,.12);
-  return{
-    drum:t=>{swoosh(t,.8);drum(t,2.2)},
-    gong:t=>{drum(t,1);gong(t,1,1);hit(t,110,.7,.9)},
-    tick:t=>{osc('square',980,t,.07,.2);osc('sine',70,t+.02,.18,1,50);osc('sine',64,t+.2,.16,.7,48)},
-    bell:t=>bell(t,2),
-    stop:t=>{bell(t,1.4);drum(t,1.2)},
-    finish:t=>{hit(t,82.4,1,1.6);[0,.24,.48].forEach(x=>bell(t+x,.9));gong(t+.05,.8,.8);crowd(t+.3,2.4,.8)},
-    win:t=>{hit(t,98,1,.5);hit(t+.32,98,.8,.35);hit(t+.62,130.8,1.1,1.6);crowd(t+.5,2.8);gong(t+.62,1.2,.5)},
-    champion:t=>{[[0,98,.4],[.4,98,.3],[.7,116.5,.4],[1.1,130.8,.5],[1.6,155.6,.5],[2.1,196,2.4]].forEach(([x,f,d])=>hit(t+x,f,1,d));gong(t,1,.8);gong(t+2.1,.9,1);for(let i=0;i<8;i++)drum(t+2.1+i*.11,.35+i*.05);crowd(t+1.8,5,1.2)}
-  };
+/* громкие моменты приглушают музыку */
+const DUCK={go:1.3,finish:3.2,win:6.5,champion:12,bracket:3.5,regend:1.5,three:.7,two:.7,one:.7};
+let duckEnd=0;
+function play(n){
+  const c=AC;if(!c||c.state!=='running'||!BUF||!BUF[n]||!canSnd())return;
+  const v=sndCfg().f;if(v<=0)return;
+  const x=c.createBufferSource(),g=c.createGain();x.buffer=BUF[n];g.gain.value=v;x.connect(g);g.connect(fxG);x.start();
+  if(DUCK[n]&&c.currentTime+DUCK[n]>duckEnd){const t=c.currentTime,e=duckEnd=t+DUCK[n],a=duckG.gain;a.cancelScheduledValues(t);a.setTargetAtTime(.16,t,.04);a.setTargetAtTime(1,e,.45)}
 }
-let SND=null;
-const sndMode=()=>T.snd||'all';
-function play(n){if(!SCREEN||sndMode()==='off')return;const c=ac();if(!c)return;try{if(!SND)SND=mkSnd(c,c.destination);SND[n](c.currentTime+.01)}catch(e){console.error(e)}}
-/* голос диктора: системный английский голос, пониженный */
-function say(t){
-  if(!SCREEN||sndMode()!=='all'||!window.speechSynthesis)return;
-  const L=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)&&v.localService),v=L.find(v=>/david|mark|guy|daniel|alex|fred|male/i.test(v.name)&&!/female/i.test(v.name))||L[0];if(!v)return;
-  const u=new SpeechSynthesisUtterance(({1:'one',2:'two',3:'three'})[t]||t);u.voice=v;u.lang=v.lang;u.pitch=.2;u.rate=1.15;u.volume=1;speechSynthesis.cancel();speechSynthesis.speak(u);
+function music(n,vol=1,rate=1){
+  const c=AC;if(!c||c.state!=='running'||!BUF)return;const t=c.currentTime,on=canSnd();
+  musG.gain.setTargetAtTime(on?sndCfg().m:0,t,.12);
+  if(mus.n!==n&&(!n||BUF[n])){
+    if(mus.x){const o=mus;o.g.gain.cancelScheduledValues(t);o.g.gain.setTargetAtTime(0,t,n==='fight'?.12:.5);o.x.stop(t+3)}
+    mus={n};
+    if(n){const x=c.createBufferSource(),g=c.createGain(),L=ROBO_SND.loop[n];x.buffer=BUF[n];x.loop=true;x.loopStart=.3;x.loopEnd=.3+L;
+      g.gain.value=0;x.connect(g);g.connect(musG);x.start(t,n==='fight'?.3+L/4:.3);mus={n,x,g}} /* бой начинается сразу с гитар */
+  }
+  if(mus.x){mus.g.gain.setTargetAtTime(vol,t,mus.n==='fight'?.05:.6);mus.x.playbackRate.setTargetAtTime(rate,t,.4)}
+}
+/* какая музыка нужна прямо сейчас */
+function musicSync(){
+  if(VIEW||!S)return;
+  if(HOST){const b=$('hsnd'),x=canSnd()?'🔊':'🔇';if(b.textContent!==x)b.textContent=x}
+  if(S.phase!=='bracket')return music('lobby',S.phase==='idle'?.6:1,S.phase==='reg'&&S.deadline-(Date.now()+off)<10500?1.06:1);
+  const l=liveNow();if(!l)return music('lobby',.8);
+  if(l.run&&l.run>Date.now()+off)return music('lobby',.25);
+  const ms=liveLeft(l);if(ms<=0)return music('lobby',.35);
+  if(!l.run)return music(l.full&&l.left===l.full?'lobby':'fight',.3);
+  music('fight',1,ms<10500?1.05:1);
 }
 
 /* ---------- операции хоста (пишут в Firebase, правила пускают только хоста) ---------- */
@@ -485,14 +496,16 @@ async function hWin(mid,side){
   if(!m||!m.a||!m.b||m.w)return;
   pushHist({kind:'win',matches:S.matches,places:S.places});
   const w=m[side],l=m[side==='a'?'b':'a'],r=RT[mid]||{},u={};
-  u['matches/'+mid+'/w']=w;
-  if(r.win)u['matches/'+r.win[0]+'/'+r.win[1]]=w;
-  if(r.lose)u['matches/'+r.lose[0]+'/'+r.lose[1]]=l;
-  /* победителю верхней сетки (a) хватает одной победы, нижней (b) нужно две: тогда решающий бой F2 */
-  if(mid==='F'&&side==='b')u['matches/F2']={a:m.a,b:m.b};
-  if((mid==='F'&&side==='a')||mid==='F2'){u['places/p1']=w;u['places/p2']=l}
+  /* гранд-финал: победителю верхней сетки (a) хватает одной победы, победителю нижней (b) нужно две */
+  if(mid==='F'&&side==='b'&&!m.g)u['matches/F/g']=1;
+  else{
+    u['matches/'+mid+'/w']=w;
+    if(r.win)u['matches/'+r.win[0]+'/'+r.win[1]]=w;
+    if(r.lose)u['matches/'+r.lose[0]+'/'+r.lose[1]]=l;
+    if(mid==='F'){u['places/p1']=w;u['places/p2']=l}
+  }
   if(mid==='L6')u['places/p3']=l;
-  u.cur=null;u.live=null;
+  if(!T.live||T.live.mid===mid){u.cur=null;u.live=null} /* чужой идущий таймер не трогаем */
   await update(ref(db,'t'),u);
 }
 async function hUndo(){
@@ -546,11 +559,13 @@ function ask(h,p,yes){
   const t=setTimeout(()=>{y.disabled=false},600);
   return new Promise(ok=>{askEnd=v=>{clearTimeout(t);askEnd=null;$('ask').classList.add('hidden');ok(v)};y.onclick=()=>askEnd&&askEnd(true);$('askn').onclick=()=>askEnd&&askEnd(false)});
 }
+/* без вопросов: ошибку исправляет «отменить»; пауза защищает от двойного клика по следующему бою */
+let pickT=0;
 async function pick(mid,side){
-  const m=S.matches[mid],w=m[side],l=m[side==='a'?'b':'a'],began=T.live&&T.live.mid===mid;
-  if(!await ask('Победил '+w+'?',(mid==='F'?'Гранд-финал':mid==='F2'?'Решающий бой':'Бой '+NUM[mid])+', проиграл '+l+'.'+(mid==='F'?(side==='a'?' Он станет чемпионом.':' Будет ещё один, решающий бой.'):mid==='F2'?' Он станет чемпионом.':'')+(began?'':' Внимание: таймер этого боя ещё не запускали.'),'Да, победил '+w))return;
-  const x=S.matches&&S.matches[mid];if(!x||x.w||x[side]!==w){toast('Этот бой уже изменился, проверьте сетку');return}
-  await hWin(mid,side);toast('Победитель: '+w+'. Ошиблись? Нажмите «отменить» вверху',7000);
+  const m=S.matches&&S.matches[mid];if(!m||m.w||Date.now()-pickT<1200)return;
+  pickT=Date.now();document.body.classList.add('picked');setTimeout(()=>document.body.classList.remove('picked'),1200);
+  const w=m[side],half=mid==='F'&&side==='b'&&!m.g;
+  await hWin(mid,side);toast((half?'Игра 1 за '+w+', нужна ещё одна победа.':'Победитель: '+w+'.')+' Ошиблись? Нажмите «отменить» вверху',5000);
 }
 const busy=mid=>{const l=liveNow();return l&&l.mid!==mid&&l.run&&liveLeft(l)>0};
 const leave=()=>ask('Сейчас идёт другой бой','Его таймер остановится и сбросится.','Переключить');
@@ -560,7 +575,7 @@ async function hLiveReset(){if(isHost&&T.live)await update(ref(db,'t'),{live:nul
 let fSec=-1;
 function fightTick(){
   const l=liveNow(),f=$('ft'),dm=$('dm'),c=S.matches&&curId();
-  f.classList.toggle('hidden',!c);if(c)f.children[2].textContent=c==='F'?'Гранд-финал':c==='F2'?'Решающий бой':'Бой '+NUM[c].slice(1);
+  f.classList.toggle('hidden',!c);if(c)f.children[2].textContent=c==='F'?'Гранд-финал'+(S.matches.F.g?' · игра 2':''):c==='W7'?'Финал верхней':c==='L6'?'За 3-е место':'Бой '+NUM[c].slice(1);
   const ms=l?liveLeft(l):0,s=Math.ceil(ms/1000),run=!!(l&&l.run&&s>0);
   if(HOST){const g=$('cgo'),x=!l?'▶ старт':run?'■ стоп':s>0?'▶ дальше':'▶ ещё раз';if(g.textContent!==x)g.textContent=x;g.classList.toggle('on',run);$('ctl').classList.toggle('hidden',!c||!isHost);$('crs').disabled=!l}
   if(VIEW)dm.classList.toggle('t',!!l);
@@ -578,15 +593,15 @@ function cue(l,s,run){
   const now=Date.now()+off,pre=l&&l.run?l.run-now:0,past=l&&l.run?now-l.run:0,start=l&&l.full&&l.left===l.full;
   const k=!l?'':pre>0?'c'+Math.min(3,Math.ceil(pre/1000)):l.run&&start&&past<1000?'go':run&&s<=3?'e'+s:l.run&&s===0&&past-l.left<2600?'fin':'';
   if(k!==cueK){cueK=k;
-    if(k[0]==='c'){big(k[1],'dim');play('drum');say(k[1])}
-    else if(k==='go'){big('GO!','dim go');play('gong');say('Go!')}
-    else if(k[0]==='e'){big(k[1],'end');play('drum');play('tick');say(k[1])}
-    else if(k==='fin'){big('FINISH!','dim fin');play('finish');say('Finish!')}
+    if(k[0]==='c'){big(k[1],'dim');play(['','one','two','three'][k[1]])}
+    else if(k==='go'){big('GO!','dim go');play('go')}
+    else if(k[0]==='e'){big(k[1],'end');play(['','one','two','three'][k[1]])}
+    else if(k==='fin'){big('FINISH!','dim fin');play('finish')}
     else big('')}
   const r=l?l.mid+'|'+(l.run||''):null;
-  if(cueRun!==undefined&&r!==cueRun&&l&&!start)play(l.run?'bell':'stop');
+  if(cueRun!==undefined&&r!==cueRun&&l&&!start)play(l.run?'resume':'stop');
   cueRun=r;
-  if(run&&s!==fSec&&s>3&&s<=10&&fSec>0)play('tick');
+  if(run&&s!==fSec&&s>3&&s<=10&&fSec>0)play('beat');
 }
 
 /* ---------- тестовые участники (шестерёнка) ---------- */
@@ -641,7 +656,7 @@ function buildStatic(){
     $('start').onclick=()=>{ac();G(hStart)()};
     $('drawbtn').onclick=()=>{ac();runReveal()};
     $('quick').onclick=()=>{ac();G(hQuick)()};
-    $('undo').onclick=G(async()=>{if(HIST.length&&await ask('Отменить последнее действие?',HIST[HIST.length-1].kind==='draw'?'Жеребьёвка будет сброшена.':'Вернётся бой до последнего выбора победителя.','Отменить его'))await hUndo()});
+    $('undo').onclick=G(async()=>{const e=HIST[HIST.length-1];if(!e||(e.kind==='draw'&&!await ask('Отменить жеребьёвку?','Сетка будет удалена, участники останутся.','Отменить её')))return;await hUndo();toast('Отменено',2500)});
     $('reset').onclick=hReset;
     $('lgo').onclick=doLogin;
     $('lpass').onkeydown=e=>{if(e.key==='Enter')doLogin()};
@@ -658,8 +673,11 @@ async function doLogin(){
 }
 
 /* ---------- таймер ---------- */
+let wasPh='';
 function tickTimer(){
   if(!S)return;
+  if(S.phase!==wasPh){if(wasPh&&S.phase==='reg')play('seed');wasPh=S.phase}
+  musicSync();
   fightTick();
   const total=S.reg_seconds*1000,ph=S.phase;
   let rem=ph==='reg'?S.deadline-(Date.now()+off):(ph==='idle'?total:0);
@@ -676,12 +694,12 @@ function tickTimer(){
       lastSec=s;cd.classList.add('show');
       const n=$('cdn');n.textContent=s;n.style.animation='none';void n.offsetWidth;n.style.animation='';
       const r=cd.querySelector('.ring');r.style.animation='none';void r.offsetWidth;r.style.animation='';
-      beep(s<=3?1320:880,.16,.22,'square');if(s<=3)beep(660,.16,.12,'sawtooth',.02);
+      play(s<=3?['','one','two','three'][s]:'count');
     }
   }else{
     cd.classList.remove('show');
     if(ph==='reg'&&rem<=0&&lastSec!==0){
-      lastSec=0;beep(330,.9,.25,'sawtooth');document.body.classList.add('flash');
+      lastSec=0;play('regend');document.body.classList.add('flash');
       setTimeout(()=>document.body.classList.remove('flash'),700);rebuild();
     }
     if(ph!=='reg')lastSec=-1;
@@ -700,7 +718,7 @@ function updateNames(){
     if(HOST)c.onclick=()=>G(hKick)(p);
     box.append(c);
   });
-  if(added&&!firstLoad&&!rebuilt)beep(1200,.07,.07,'triangle');
+  if(added&&!firstLoad&&!rebuilt)play('join');
   [...box.children].forEach(c=>c.classList.toggle('pick',S.picked.includes(c.dataset.n)));
   const cn=$('cnt');
   if(cn.textContent!==String(S.players.length)){cn.textContent=S.players.length;cn.classList.remove('pop');void cn.offsetWidth;cn.classList.add('pop')}
@@ -750,7 +768,7 @@ function renderJoin(){
 /* ---------- сетка ---------- */
 function card(id){
   const m=S.matches[id],isLive=!!(T.live&&T.live.mid===id&&!m.w),c=el('div','m'+(m.a&&m.b&&!m.w?' live':'')+(id===curId()?' cur'+(isLive?' on':''):''));
-  const h=el('div','mh');h.append(el('span','',NUM[id]),el('span','st',m.w?'завершён':(isLive?'● live':id==='F2'&&S.matches.F.w&&S.matches.F.w===S.matches.F.a?'не нужен':'ожидание')));c.append(h);
+  const h=el('div','mh');h.append(el('span','',NUM[id]),el('span','st',m.w?'завершён':(isLive?'● live':id==='F'&&m.g?'игра 2':'ожидание')));c.append(h);
   if(HOST&&isHost&&m.a&&m.b&&!m.w){
     const go=isLive&&T.live.run,b=el('button',go?'on':'',go?'■ стоп':'▶ старт');
     b.onclick=e=>{e.stopPropagation();G(goLive)(id)};h.append(b)}
@@ -759,18 +777,18 @@ function card(id){
     const nm=m[s],r=el('div','pl'+(m.w?(m.w===nm?' w':' l'):''));
     const sd=nm?S.picked.indexOf(nm)+1:0;
     r.append(el('i','sd',sd?'#'+sd:''),el('span','nm'+(nm?'':' e'),nm||'—'));
+    if(id==='F'){const need=s==='a'?1:2,won=s==='a'?(m.w&&m.w===m.a?1:0):(m.w&&m.w===m.b?2:m.g?1:0),g=el('span','pips');g.title='Побед: '+won+' из '+need;for(let k=0;k<need;k++)g.append(el('i',k<won?'on':''));r.append(g)}
     if(HOST&&isHost&&nm&&m.a&&m.b&&!m.w){const b=el('button','','✓');b.title='Победил';b.onclick=()=>G(pick)(id,s);r.append(b)}
     c.append(r)});
   const R=RT[id],T_=x=>x==='F'?'ГРАНД-ФИНАЛ':NUM[x];let t='';
-  if(id==='F')t='верхней сетке нужна 1 победа · нижней 2';
-  else if(id==='F2')t='только если M14 выиграет нижняя сетка';
-  else if(id==='L6')t='W→ГРАНД-ФИНАЛ · L→ 3 место';
+  if(id==='F')t='победителю верхней сетки нужна 1 победа, нижней 2';
+  else if(id==='L6')t='победитель → гранд-финал · проигравший → 🥉 3 место';
   else if(R.lose)t='W→'+T_(R.win[0])+' · L→'+T_(R.lose[0]);
   else t='W→'+T_(R.win[0])+' · L→ вылет';
   c.append(el('div','rt',t));
   return c;
 }
-function col(title,ids){const c=el('div','col');c.append(el('b','',title));ids.forEach(i=>c.append(card(i)));return c}
+function col(title,ids){const c=el('div','col');c.append(el('b','',title));ids.forEach(i=>{if(i!=='W7')return c.append(card(i));const x=el('div','cap');x.append(el('b','','финал верхней'),card(i));c.append(x)});return c}
 let brSig='';
 const ready=()=>ORDER.filter(i=>{const m=S.matches[i];return m.a&&m.b&&!m.w});
 const curId=()=>{const q=ready();return q.includes(T.cur)?T.cur:(q[0]||null)};
@@ -782,20 +800,20 @@ function renderBracket(){
   [['2','🥈','2 место'],['1','🏆','победитель'],['3','🥉','3 место']].forEach(([k,ic,t])=>{
     const b=el('div','pz'+(p[k]?(k==='1'?' ch':''):' no')),d=el('div');d.append(el('small','',t),el('b','',p[k]||'ещё не решено'));b.append(el('i','',ic),d);$('win').append(b)});
   const side=(id,t,...c)=>{const b=el('div','br');b.append(...c);$(id).append(el('h2','',t),b)};
-  side('left','верхняя сетка',col('раунд 1',['W1','W2','W3','W4']),col('полуфинал',['W5','W6']));
+  side('left','верхняя сетка',col('раунд 1',['W1','W2','W3','W4']),col('полуфинал',['W5','W7','W6']));
   side('right','нижняя сетка',col('раунд 1',['L1','L2','L3']),col('полуфинал',['L4','L5']));
-  side('fin','финальные игры',col('финал верхней',['W7']),col('финал нижней',['L6']),col('гранд-финал',['F']),col('решающий бой',['F2']));
+  side('fin','финальные игры',col('финал нижней · бой за 3-е место',['L6']),col('гранд-финал',['F']));
   const c=curId(),m=c&&S.matches[c],q=ready().filter(i=>i!==c)[0];
   $('da').textContent=m?m.a:(p['1']||'—');$('db').textContent=m?m.b:(p['2']||'—');
-  $('dm').textContent=c?(c==='F'?'гранд-финал':c==='F2'?'решающий бой':NUM[c]):(p['1']?'турнир окончен':'');$('dm').dataset.l=$('dm').textContent;
+  $('dm').textContent=c?(c==='F'?'гранд-финал'+(S.matches.F.g?' · игра 2':''):c==='L6'?'бой за 3-е место':NUM[c]):(p['1']?'турнир окончен':'');$('dm').dataset.l=$('dm').textContent;
   if(HOST&&m){$('wa').textContent='победил '+m.a;$('wb').textContent='победил '+m.b}
   if(q)$('nxt').append('следующий бой: ',el('b','',S.matches[q].a+' – '+S.matches[q].b));
 }
 let prevM=null,banT=0;
 function banner(){
   const M=S.matches;
-  if(M&&prevM)IDS.forEach(i=>{if(M[i].w&&!prevM[i].w&&prevM[i].a===M[i].a&&prevM[i].b===M[i].b){
-    const b=$('ban');b.textContent='';const ch=i==='F2'||(i==='F'&&M[i].w===M[i].a);b.append(ch?'чемпион турнира':i==='F'?'победа, впереди решающий бой':'победа',el('b','',M[i].w));play(ch?'champion':'win');b.classList.remove('hidden');
+  if(M&&prevM)IDS.forEach(i=>{const half=i==='F'&&M.F.g&&!prevM.F.g&&!M.F.w;if(((M[i].w&&!prevM[i].w)||half)&&prevM[i].a===M[i].a&&prevM[i].b===M[i].b){
+    const b=$('ban');b.textContent='';const ch=i==='F'&&!half;b.append(ch?'чемпион турнира':half?'победа в первой игре, нужна ещё одна':'победа',el('b','',half?M.F.b:M[i].w));play(ch?'champion':'win');b.classList.remove('hidden');
     clearTimeout(banT);banT=setTimeout(()=>b.classList.add('hidden'),8000)}});
   if(!M)$('ban').classList.add('hidden');
   prevM=M;
@@ -889,18 +907,19 @@ async function peerScreen(id){
   p.on('error',e=>{if(p===peer&&(p.destroyed||e.type==='unavailable-id')){peer=null;p.destroy();later(2500)}});
 }
 /* копия видео с экрана на пульты судей: t/mon = {номер пульта: время} */
-let rp=null,rst=null;const rcalls=new Map();
+let rp=null,rst=null;const rcalls=new Map(),rhi=new Map();
 function relayNew(st){rst=st;rcalls.forEach(x=>x.c&&x.c.close());rcalls.clear();relay()}
 async function relay(){
   const M=T.mon||{},ids=Object.keys(M).filter(i=>srvNow()-M[i]<432e5);
   rcalls.forEach((x,i)=>{if(!ids.includes(i)||x.ts!==M[i]){if(x.c)x.c.close();rcalls.delete(i)}});
-  if(!rst||!ids.length)return;
+  if(!ids.length)return;
   try{await loadPeer()}catch(e){return}
   if(!rp||rp.destroyed){const p=rp=new Peer(window.PEER_OPT||{});
-    p.on('open',relay);p.on('disconnected',()=>setTimeout(()=>{if(!p.destroyed)p.reconnect()},2000));
-    p.on('error',e=>{const i=[...rcalls.keys()].find(k=>String(e.message).includes(k));if(e.type==='peer-unavailable'&&i)rcalls.get(i).dead=true;else if(p.destroyed)setTimeout(relay,4000)});return}
+    rhi.clear();p.on('open',relay);p.on('disconnected',()=>setTimeout(()=>{if(!p.destroyed)p.reconnect()},2000));
+    p.on('error',e=>{const i=[...rcalls.keys()].find(k=>String(e.message).includes(k));if(e.type==='peer-unavailable'){if(i)rcalls.get(i).dead=true}else if(p.destroyed)setTimeout(relay,4000)});return}
   if(!rp.open)return;
-  ids.forEach(i=>{if(rcalls.has(i)||!rst)return;
+  ids.forEach(i=>{if(rhi.get(i)!==M[i]){rhi.set(i,M[i]);rp.connect(i)}
+    if(rcalls.has(i)||!rst)return;
     const c=rp.call(i,rst),x={c,ts:M[i]};rcalls.set(i,x);if(!c)return;
     const q=c.peerConnection;q.addEventListener('connectionstatechange',()=>{
       if(q.connectionState==='connected')q.getSenders().forEach(z=>{if(!z.track)return;const g=z.getParameters();if(g.encodings&&g.encodings[0]){g.encodings[0].maxBitrate=12e5;g.encodings[0].maxFramerate=20;g.encodings[0].scaleResolutionDownBy=Math.max(1,Math.max(z.track.getSettings().width||1280,z.track.getSettings().height||0)/854);z.setParameters(g).catch(()=>{})}});
@@ -925,6 +944,7 @@ async function hostMon(){
   const id='robomon'+rid(),p=hp=new Peer(id,window.PEER_OPT||{});let cur=null;
   p.on('open',()=>{const u={};Object.entries(T.mon||{}).forEach(([k,t])=>{if(srvNow()-t>432e5||k===ls('arenaMon'))u['mon/'+k]=null});
     u['mon/'+id]=srvNow();ls('arenaMon',id);update(ref(db,'t'),u).catch(e=>console.warn(e))});
+  p.on('connection',d=>{let on=false;d.on('open',()=>{if(!on){on=true;screens++}});const bye=()=>{if(on){on=false;screens--}};d.on('close',bye);d.on('iceStateChanged',x=>{if(x==='failed'||x==='closed'||x==='disconnected')bye()})});
   p.on('call',c=>{const old=cur;cur=c;if(old)old.close();c.on('stream',st=>{if(c===cur){showV(st);$('pq').classList.add('hidden')}});
     c.on('close',()=>{if(c===cur){cur=null;showV(null)}});c.answer()});
   p.on('disconnected',()=>setTimeout(()=>{if(!p.destroyed)p.reconnect()},2000));
@@ -948,7 +968,8 @@ function hostVideo(){
   $('gear').onclick=e=>{e.stopPropagation();$('gp').classList.toggle('hidden')};
   $('gfill').onclick=async()=>{const b=$('gfill');b.disabled=true;await G(hFill)();b.disabled=false};$('gclean').onclick=G(hClean);
   $('gdur').onchange=e=>{ls('arenaDur',e.target.value);G(()=>update(ref(db,'t'),{dur:+e.target.value}))()};
-  $('gsnd').onchange=e=>G(()=>update(ref(db,'t'),{snd:e.target.value}))();
+  $('gmus').onchange=$('gfx').onchange=e=>{e.target.blur();G(()=>update(ref(db,'t'),{snd:{m:+$('gmus').value,f:+$('gfx').value}}))()};
+  $('hsnd').onclick=()=>{ac();hostSnd=!canSnd();toast(hostSnd?'Звук на пульте включён':'Звук на пульте выключен',2500)};
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('#gp,#gear'))$('gp').classList.add('hidden')});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&askEnd)askEnd(false)});
   addEventListener('pagehide',()=>{if(hp)hp.destroy()});
@@ -958,7 +979,7 @@ function hostSync(){
   $('hrot').textContent='повернуть ⟳'+(okRot(T.rot)?' '+T.rot+'°':'');$('hrot').classList.toggle('on',!!okRot(T.rot));
   $('hcam').classList.toggle('on',k==='cam');$('hph').classList.toggle('on',k==='phone');$('hfill').classList.toggle('on',!!T.fill);
   if(document.activeElement!==$('gdur'))$('gdur').value=String(fightDur());
-  if(document.activeElement!==$('gsnd'))$('gsnd').value=sndMode();
+  [['gmus','m'],['gfx','f']].forEach(([i,k])=>{if(document.activeElement!==$(i))$(i).value=sndCfg()[k]});
 }
 function buildVideo(){
   $('bcam').onclick=()=>{if(vMode==='cam'){vOff();ls('arenaVideo',null)}else camOn()};
@@ -978,8 +999,7 @@ function buildVideo(){
   $('dev').onchange=e=>{e.target.blur();camOn(e.target.value,true)};
   /* режим показа: ни курсора, ни кнопок */
   const show=on=>{document.body.classList.toggle('show',on);if(on){cropMode(false);wake()}};
-  $('bsnd').onclick=()=>{ac();if(sndMode()==='off')toast('Звук выключен на пульте: ⚙ → Звук');play('gong');say('Go!')};
-  if(window.speechSynthesis)speechSynthesis.getVoices();
+  $('bsnd').onclick=()=>{ac();if(!BUF)toast(sndErr?'Нет файла sounds.js на GitHub':'Звуки ещё загружаются, подождите пару секунд');else setTimeout(()=>play('go'),150)};
   $('bshow').onclick=()=>{ac();show(true);document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});document.activeElement&&document.activeElement.blur()};
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)show(false)});
   addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});
@@ -1074,7 +1094,7 @@ async function runReveal(){
   const n=S.players.length,names=S.players.slice();
   const w=el('div','rev'),kick=el('div','lab','// регистрация закрыта'),big=el('div','big','0'),lab=el('div','lab','заявок поступило');
   w.append(kick,big,lab);ov.append(w);
-  for(let i=1;i<=n;i++){big.textContent=i;beep(300+i*18,.05,.08,'square');await sleep(Math.max(35,1600/n))}
+  for(let i=1;i<=n;i++){big.textContent=i;play('roll');await sleep(Math.max(35,1600/n))}
   await sleep(900);
   const close=()=>{ov.className='ov'};
   if(n<8){
@@ -1085,7 +1105,7 @@ async function runReveal(){
   }
   lab.textContent='система выбирает 8 участников…';
   const slot=el('div','slot','…');w.append(slot);
-  for(let i=0;i<14;i++){slot.textContent=rnd(names);beep(250+Math.random()*700,.04,.06,'square');await sleep(40+i*6)}
+  for(let i=0;i<14;i++){slot.textContent=rnd(names);play('roll');await sleep(40+i*6)}
   let err=null;
   try{err=await hDraw()}catch(e){err='Ошибка записи: '+(e&&e.message||e)}
   if(err){
@@ -1099,9 +1119,9 @@ async function seedsShow(w,big,lab,slot,n){
   const g=el('div','seeds');w.append(g);
   for(let i=0;i<S.picked.length;i++){
     const s=el('div','seed');s.append(el('i','','БОЕЦ #'+(i+1)),document.createTextNode(S.picked[i]));g.append(s);
-    beep(500+i*90,.14,.16,'triangle');await sleep(520);
+    play('seed');await sleep(520);
   }
-  beep(1047,.5,.2,'triangle');await sleep(1600);
+  play('bracket');await sleep(2600);
 }
 
 /* то же для зрителей: без кнопок, итог приходит с пульта */
@@ -1109,10 +1129,10 @@ async function screenReveal(key){
   const ov=$('ov');ov.textContent='';ov.className='ov show';const close=()=>{ov.className='ov'},still=()=>S.phase==='closed'&&S.deadline===key;
   const n=S.players.length,names=S.players.slice(),w=el('div','rev'),big=el('div','big','0'),lab=el('div','lab','заявок поступило');
   w.append(el('div','lab','// регистрация закрыта'),big,lab);ov.append(w);
-  for(let i=1;i<=n;i++){big.textContent=i;beep(300+i*18,.05,.08,'square');await sleep(Math.max(35,1600/n))}
+  for(let i=1;i<=n;i++){big.textContent=i;play('roll');await sleep(Math.max(35,1600/n))}
   if(n<8){lab.textContent='ждём участников: нужно ещё '+(8-n);while(still())await sleep(200);close();return}
   await sleep(700);lab.textContent='система выбирает 8 участников…';const slot=el('div','slot','…');w.append(slot);
-  while(still()){slot.textContent=rnd(names);beep(250+Math.random()*700,.04,.06,'square');await sleep(90)}
+  while(still()){slot.textContent=rnd(names);play('roll');await sleep(90)}
   if(S.phase==='bracket')await seedsShow(w,big,lab,slot,n);
   close();
 }
@@ -1138,7 +1158,9 @@ function rebuild(){
   let ph=T.phase||'idle';const dl=T.deadline||0;
   if(ph==='reg'&&Date.now()+off>=dl)ph='closed';
   let matches=null;
-  if(T.matches){matches={};IDS.forEach(i=>{const m=T.matches[i]||{};matches[i]={a:m.a||null,b:m.b||null,w:m.w||null}})}
+  if(T.matches){matches={};IDS.forEach(i=>{const m=T.matches[i]||{};matches[i]={a:m.a||null,b:m.b||null,w:m.w||null,...(i==='F'&&m.g?{g:1}:{})}});
+    /* турнир, начатый в прошлой версии с отдельным решающим боем */
+    const o=T.matches.F2;if(o&&matches.F.w===matches.F.b)matches.F={a:matches.F.a,b:matches.F.b,w:o.w||null,g:1}}
   const pp=T.places||{},places={};
   if(pp.p1)places['1']=pp.p1;if(pp.p2)places['2']=pp.p2;if(pp.p3)places['3']=pp.p3;
   S={phase:ph,players:pl.map(x=>x.name),picked:Object.values(T.picked||{}),matches,places,deadline:dl,reg_seconds:T.regSeconds||REG_SECONDS};
@@ -1151,6 +1173,7 @@ function start(){
   if(CAM){buildCam();return}
   buildStatic();
   if(SCREEN)buildVideo();if(HOST)hostVideo();
+  if(!VIEW)loadSnd();
   onValue(ref(db,'.info/serverTimeOffset'),s=>{off=s.val()||0;rebuild()});
   onValue(ref(db,'t'),s=>{T=s.val()||{};tLoaded=true;rebuild()});
   onValue(ref(db,'players'),s=>{P=s.val()||{};pLoaded=true;rebuild()});
