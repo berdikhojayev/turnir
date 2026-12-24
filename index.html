@@ -101,7 +101,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .pz.ch{border-color:var(--pu);background:var(--pu);color:#16041d;animation:glow 2s infinite alternate}.pz.ch small{color:#16041d}
 #arena{display:flex;flex-direction:column;gap:10px;min-width:0}
 .vid{position:relative;aspect-ratio:16/9;background:#050506;border:1px solid var(--pu);border-radius:6px;overflow:hidden;display:grid;place-items:center}
-.vid video{position:absolute;max-width:none;object-fit:fill}
+#vbox{position:absolute;overflow:hidden}.vid video{position:absolute;max-width:none;object-fit:fill}
 .vid.crop{cursor:crosshair;touch-action:none}
 #sel{position:absolute;z-index:5;border:2px solid var(--hot);box-shadow:0 0 0 9999px rgba(0,0,0,.55);pointer-events:none}
 .vid .off{font:900 clamp(40px,12vh,130px)/1 var(--hd);color:var(--pu);opacity:.5}
@@ -137,13 +137,15 @@ body:not(.host):not(.screen) .vid{display:none}
 #ask .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}#ask button{clip-path:none;text-transform:none;letter-spacing:0;font-size:16px;min-height:52px;overflow-wrap:anywhere}
 #toscr{display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--pu);border-radius:4px;font:700 13px var(--mono);color:var(--pu2);text-decoration:none}
 body:not(.host) .onlyh,body:not(.screen) .onlys{display:none!important}
-#big{position:fixed;inset:0;z-index:58;display:grid;place-items:center;pointer-events:none}
+.vid{container-type:size}
+#big{position:absolute;inset:0;z-index:4;overflow:hidden;display:grid;place-items:center;pointer-events:none}
 #big.dim{background:radial-gradient(circle,rgba(14,14,16,.5),rgba(14,14,16,.88))}
-#big b{font:900 min(62vh,40vw)/1 var(--hd);color:#fff;-webkit-text-stroke:.012em #16041d;text-shadow:0 0 .12em var(--hot),0 0 .4em rgba(255,61,129,.7);animation:slam .95s cubic-bezier(.15,1.3,.4,1) both}
+#big b{font:900 min(74cqh,40cqw)/1 var(--hd);color:#fff;-webkit-text-stroke:.012em #16041d;text-shadow:0 0 .12em var(--hot),0 0 .4em rgba(255,61,129,.7);animation:slam .95s cubic-bezier(.15,1.3,.4,1) both}
 #big.go b{color:var(--ok);text-shadow:0 0 .15em #1fbf6a,0 0 .5em rgba(125,255,179,.6)}
-#big.fin b{font-size:min(30vh,17vw);color:var(--hot);text-shadow:0 0 .1em #fff,0 0 .5em var(--hot);animation-duration:.6s}
-#big.end b{font-size:min(44vh,30vw);opacity:.85}
-@keyframes slam{0%{transform:scale(3);opacity:0}30%{transform:scale(1);opacity:1}100%{transform:scale(.94)}}
+#big.go b{font-size:min(60cqh,34cqw)}
+#big.fin b{font-size:min(40cqh,16cqw);color:var(--hot);text-shadow:0 0 .1em #fff,0 0 .5em var(--hot);animation-duration:.6s}
+#big.end b{font-size:min(56cqh,34cqw);opacity:.85}
+@keyframes slam{0%{transform:scale(1.7);opacity:0}30%{transform:scale(1);opacity:1}100%{transform:scale(.94)}}
 /* экран зрителей: после «показать» нет ни курсора, ни кнопок */
 #sb{position:fixed;z-index:70;left:0;right:0;bottom:0;background:#16161b;border-top:2px solid var(--pu);padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;box-shadow:0 -10px 40px #000}
 #sb p{flex-basis:100%;margin:0;text-align:center;font-size:14px;color:var(--pu2)}
@@ -152,10 +154,17 @@ body:not(.host) .onlyh,body:not(.screen) .onlys{display:none!important}
 .show,.show *{cursor:none!important}body.show{pointer-events:none}.show #sb,.show #toast{display:none!important}
 @media (max-width:899px),(max-aspect-ratio:4/3){#fin .br{flex-direction:column}.pz{flex-direction:column;text-align:center;padding:10px 4px}.pz b{font-size:14px}#arena{order:-1}}
 /* таймер боя */
-#ft{position:absolute;z-index:3;left:50%;top:1.4vh;transform:translateX(-50%);display:flex;align-items:center;gap:.6em;padding:.5vh 1vw;border-radius:6px;background:rgba(14,14,16,.82);border:1px solid var(--pu);font:900 clamp(26px,6vh,72px)/1.1 var(--hd);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
-#ft i{font:700 clamp(11px,1.8vh,18px) var(--mono);color:#fff;background:#d0115a;border-radius:3px;padding:.3em .6em}
-#ft.run i{animation:blink 1s infinite}#ft.wait span,#ft.pause span{opacity:.55}
-#ft.hot{border-color:var(--hot);color:var(--hot)}
+#ft{position:absolute;z-index:3;left:2.2cqw;top:3.2cqh;display:flex;align-items:stretch;height:clamp(28px,10.5cqh,84px);transform:skewX(-9deg);transform-origin:0 100%;box-shadow:0 .5cqh 2.4cqh rgba(0,0,0,.55);white-space:nowrap;pointer-events:none;line-height:1}
+#ft>*{display:flex;align-items:center;justify-content:center;font-style:normal}
+#ft>*::first-line{line-height:1}
+#ft i{background:#e10a2f;color:#fff;font:800 clamp(12px,4.3cqh,34px)/1 var(--hd);letter-spacing:.03em;padding:0 .8em;gap:.45em}
+#ft i::before{content:"";width:.5em;height:.5em;border-radius:50%;background:#fff}
+#ft span{background:#fff;color:#111014;font:800 clamp(18px,7cqh,58px)/1 var(--hd);font-variant-numeric:tabular-nums;padding:0 .4em;min-width:3.2em}
+#ft em{background:#2a1a30;color:#fff;font:700 clamp(11px,3.4cqh,27px)/1 var(--hd);padding:0 .9em;border-bottom:.5cqh solid var(--pu)}
+#ft.run i::before{animation:blink 1.2s infinite}
+#ft.wait span,#ft.pause span{background:#d9d5de;color:#5b5663}
+#ft.hot span{background:#e10a2f;color:#fff}#ft.hot i{background:#a80722}
+#ft.end i::before{display:none}
 .duel .vs small.t{font-size:16px;color:#fff}
 .mh{align-items:center;gap:4px}.mh .bs{display:flex;gap:4px}
 .mh button{clip-path:none;border-radius:3px;padding:4px 9px;font:700 12px/1.2 var(--mono);background:#d0115a;border-color:#d0115a;color:#fff;white-space:nowrap}
@@ -169,9 +178,8 @@ body:not(.host) .onlyh,body:not(.screen) .onlys{display:none!important}
 #camp{position:fixed;inset:0;z-index:40;background:#000;display:grid;place-items:end center}
 #camp video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #camp>div{position:relative;width:100%;padding:14px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;background:#0e0e10cc}
-#rot{position:absolute;inset:0;width:auto!important;z-index:2;display:none!important;place-content:center;justify-items:center;text-align:center;font:900 24px/1.3 var(--hd);background:#0e0e10d9!important;pointer-events:none}#rot small{font:600 15px/1.5 Manrope,sans-serif;max-width:300px}#rot i{width:46px;height:84px;border:5px solid var(--pu);border-radius:10px;animation:rot 2.2s infinite}
+#rot{position:absolute;inset:0;width:auto!important;z-index:2;display:grid;bottom:170px!important;place-content:center;justify-items:center;text-align:center;font:900 24px/1.3 var(--hd);background:#0e0e10d9!important;pointer-events:none}#rot small{font:600 15px/1.5 Manrope,sans-serif;max-width:300px}#rot i{width:46px;height:84px;border:5px solid var(--pu);border-radius:10px;animation:rot 2.2s infinite}
 @keyframes rot{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
-@media(orientation:portrait){#rot{display:grid!important;bottom:150px!important}}
 #camst{flex-basis:100%;text-align:center;font:700 14px var(--mono)}
 /* overlays */
 .cd{position:fixed;inset:0;z-index:50;display:none;place-items:center;pointer-events:none;background:radial-gradient(circle,rgba(14,14,16,.55),rgba(14,14,16,.9))}
@@ -265,7 +273,7 @@ body.host[data-phase=bracket] #stage,body.screen[data-phase=bracket] #stage{disp
 </style></head><body data-phase="idle">
 <header>
   <div class="logo">ROBO<span>/</span>ARENA</div>
-  <div class="tag">робо-бои · 1 vs 1 · double elimination · v20</div>
+  <div class="tag">робо-бои · 1 vs 1 · double elimination · v21</div>
   <div class="sp"></div>
   <div class="tools hidden" id="tools">
     <a id="toscr" target="_blank" href="?screen">экран зрителей ↗</a>
@@ -307,11 +315,12 @@ body.host[data-phase=bracket] #stage,body.screen[data-phase=bracket] #stage{disp
     <div id="arena">
       <div class="vid" id="vid">
         <div class="off" id="off">VS</div>
-        <video id="v" autoplay muted playsinline class="hidden"></video>
+        <div id="vbox"><video id="v" autoplay muted playsinline class="hidden"></video></div>
         <div class="pq hidden" id="pq"><div id="pqr"></div><div><p id="pqt"></p><button class="g" id="pqx" style="margin-top:12px">скрыть код</button></div></div>
         <div id="sel" class="hidden"></div>
         <div class="ban hidden" id="ban"></div>
-        <div id="ft" class="hidden"><i></i><span></span></div>
+        <div id="big" class="hidden" aria-hidden="true"></div>
+        <div id="ft" class="hidden"><i></i><span></span><em></em></div>
         
       </div>
       <div class="duel"><div id="da"></div><div class="vs">VS<small id="dm"></small></div><div id="db"></div></div>
@@ -338,7 +347,7 @@ body.host[data-phase=bracket] #stage,body.screen[data-phase=bracket] #stage{disp
   <div class="lab">// нужна настройка</div>
   <div class="box">Откройте файл <b>config.js</b> и вставьте данные вашего проекта Firebase, затем загрузите файл заново.</div>
 </div></div>
-<div id="camp" class="hidden"><video id="cv" autoplay muted playsinline></video><div id="rot"><i></i>Поверните телефон горизонтально<small>Если экран не поворачивается, выключите блокировку поворота в шторке телефона</small></div><div><div id="camst" role="status">Нажмите «включить камеру»</div><button id="camgo">включить камеру</button><button class="g" id="camflip">сменить камеру</button></div></div>
+<div id="camp" class="hidden"><video id="cv" autoplay muted playsinline></video><div id="rot" class="hidden"><i></i>Поверните телефон горизонтально<small>Блокировку поворота выключать не нужно. Картинка на экране арены развернётся сама</small></div><div><div id="camst" role="status">Нажмите «включить камеру»</div><button id="camgo">включить камеру</button><button class="g" id="camflip">сменить камеру</button><button class="g" id="camrot">повернуть картинку</button></div></div>
 <div id="gp" class="hidden">
   <button id="gfill">Заполнить команду</button>
   <p>Для проверки: добавит «Тест 1», «Тест 2»… до 8 участников. Если регистрация закрыта, откроет её.</p>
@@ -348,7 +357,6 @@ body.host[data-phase=bracket] #stage,body.screen[data-phase=bracket] #stage{disp
   <p>Новое время действует со следующего запуска LIVE.</p>
 </div>
 <div id="ask" class="hidden" role="dialog" aria-modal="true"><div><h3 id="askh"></h3><p id="askp"></p><div class="row"><button class="g" id="askn">Отмена</button><button id="asky"></button></div></div></div>
-<div id="big" class="hidden" aria-hidden="true"></div>
 <div id="sb" class="onlys"><p>Настройка экрана. Зрители не увидят эту панель и мышку после «показать зрителям». Вернуть её: клавиша Esc.</p><button class="g" id="bcam">камера usb</button><select id="dev" class="hidden" aria-label="Камера"></select><button class="g" id="bwin">окно программы</button><button class="g hidden" id="bcrop">обрезать</button><button class="g" id="bsnd">проверить звук</button><button id="bshow">▶ показать зрителям</button></div>
 <div id="toast"></div>
 <script type="module">
@@ -554,15 +562,15 @@ async function hLiveReset(){if(isHost&&T.live)await update(ref(db,'t'),{live:nul
 let fSec=-1;
 function fightTick(){
   const l=liveNow(),f=$('ft'),dm=$('dm'),c=S.matches&&curId();
-  f.classList.toggle('hidden',!c);
+  f.classList.toggle('hidden',!c);if(c)f.children[2].textContent=c==='F'?'Гранд-финал':c==='F2'?'Решающий бой':'Бой '+NUM[c].slice(1);
   const ms=l?liveLeft(l):0,s=Math.ceil(ms/1000),run=!!(l&&l.run&&s>0);
   if(HOST){const g=$('cgo'),x=!l?'▶ старт':run?'■ стоп':s>0?'▶ дальше':'▶ ещё раз';if(g.textContent!==x)g.textContent=x;g.classList.toggle('on',run);$('ctl').classList.toggle('hidden',!c||!isHost);$('crs').disabled=!l}
   if(VIEW)dm.classList.toggle('t',!!l);
-  if(!l){if(SCREEN)cue(null,0,false);fSec=-1;f.className=c?'wait':'hidden';f.firstChild.textContent='● LIVE';f.lastChild.textContent=fmt(fightDur());if(VIEW&&dm.dataset.l!==undefined&&dm.textContent!==dm.dataset.l)dm.textContent=dm.dataset.l;return}
+  if(!l){if(!VIEW)cue(null,0,false);fSec=-1;f.className=c?'wait':'hidden';f.firstChild.textContent='LIVE';f.children[1].textContent=fmt(fightDur());if(VIEW&&dm.dataset.l!==undefined&&dm.textContent!==dm.dataset.l)dm.textContent=dm.dataset.l;return}
   f.className=(run?'run':s>0?'pause':'end')+(s<=10?' hot':'');
-  f.firstChild.textContent=s>0?'● LIVE':'FINISH!';f.lastChild.textContent=fmt(s);
+  f.firstChild.textContent=s>0?'LIVE':'FINISH';f.children[1].textContent=fmt(s);
   if(VIEW){const w=l.run?Math.ceil((l.run-Date.now()-off)/1000):0;dm.textContent=w>0?'старт: '+Math.min(3,w):fmt(s)}
-  if(SCREEN)cue(l,s,run);
+  if(!VIEW)cue(l,s,run);
   fSec=s;
 }
 /* большие цифры и звук на экране зрителей */
@@ -801,17 +809,21 @@ let vMode='',vStream=null;
 /* кадр: crop = видимая часть картинки в долях 0..1 */
 const FULL={x:0,y:0,w:1,h:1};let crop=FULL;
 const cropKey=()=>'arenaCrop:'+vMode;
+let vrot=0,geo=null; /* vrot: на сколько градусов довернуть картинку телефона */
 function fit(){
-  const v=$('v'),B=$('vid'),W=B.clientWidth,H=B.clientHeight,vw=v.videoWidth,vh=v.videoHeight;if(!vw||!W)return;
+  const v=$('v'),B=$('vid'),W=B.clientWidth,H=B.clientHeight,side=vrot%180!==0,vw=side?v.videoHeight:v.videoWidth,vh=side?v.videoWidth:v.videoHeight;if(!vw||!W)return;
   /* вертикальная картинка: показываем горизонтальную середину 16:9 */
   let c=crop;if(vh>vw){const q=vw*9/16/vh;c={x:0,w:1,y:(1-q)/2,h:q}}
-  const k=Math[B.classList.contains('fill')?'max':'min'](W/(c.w*vw),H/(c.h*vh)),w=vw*k,h=vh*k;
-  Object.assign(v.style,{width:w+'px',height:h+'px',left:W/2-(c.x+c.w/2)*w+'px',top:H/2-(c.y+c.h/2)*h+'px',
-    clipPath:`inset(${c.y*100}% ${(1-c.x-c.w)*100}% ${(1-c.y-c.h)*100}% ${c.x*100}%)`});
+  const k=Math[B.classList.contains('fill')?'max':'min'](W/(c.w*vw),H/(c.h*vh)),w=vw*k,h=vh*k,bw=c.w*w,bh=c.h*h,ew=side?h:w,eh=side?w:h;
+  geo={L:W/2-(c.x+c.w/2)*w,T:H/2-(c.y+c.h/2)*h,w,h};
+  Object.assign($('vbox').style,{width:bw+'px',height:bh+'px',left:(W-bw)/2+'px',top:(H-bh)/2+'px'});
+  Object.assign(v.style,{width:ew+'px',height:eh+'px',left:(.5-c.x)*w-ew/2+'px',top:(.5-c.y)*h-eh/2+'px',transform:vrot?`rotate(${vrot}deg)`:''});
 }
+const okRot=x=>[0,90,180,270].includes(x)?x:0;
+function setRot(x){x=okRot(x);if(x===vrot)return;vrot=x;fit();if(SCREEN&&rst)relayNew(rst)}
 function setCrop(c,save){crop=c||FULL;$('bcrop').textContent=c?'весь кадр':'обрезать';if(save)ls(cropKey(),c?JSON.stringify(c):null);fit()}
 function cropMode(on){$('vid').classList.toggle('crop',on);$('bcrop').classList.toggle('on',on);$('sel').classList.add('hidden')}
-function showV(st){const v=$('v');v.srcObject=st;v.classList.toggle('hidden',!st);$('bcrop').classList.toggle('hidden',!st);cropMode(false);
+function showV(st,rot){vrot=okRot(rot);const v=$('v');v.srcObject=st;v.classList.toggle('hidden',!st);$('bcrop').classList.toggle('hidden',!st);cropMode(false);
   let c=null;if(st)try{c=JSON.parse(ls(cropKey()))}catch(e){}
   setCrop(c);if(st)v.play().catch(()=>{});if(SCREEN)relayNew(st)}
 function vOff(){
@@ -871,10 +883,11 @@ async function peerScreen(id){
   p.on('call',c=>{const k=c.metadata&&c.metadata.key;
     if(p!==peer||(mcall&&mcall.key!==k)){c.close();return} /* второй телефон не перебивает первый */
     const old=mcall;mcall=c;c.key=k;if(old)old.close();
-    c.on('stream',st=>{if(c===mcall)showV(st)});
+    c.on('stream',st=>{if(c===mcall)showV(st,c.metadata&&c.metadata.rot)});
     const lost=()=>{if(c===mcall){mcall=null;showV(null)}};
     c.on('close',lost);c.on('error',lost);c.answer();
     c.peerConnection&&c.peerConnection.addEventListener('connectionstatechange',()=>{if(c.peerConnection&&c.peerConnection.connectionState==='failed')lost()})});
+  p.on('connection',d=>d.on('data',x=>{if(p===peer&&mcall&&d.metadata&&mcall.key===d.metadata.key&&x){if(mcall.metadata)mcall.metadata.rot=x.rot;setRot(x.rot)}}));
   p.on('disconnected',()=>setTimeout(()=>{if(p===peer&&!p.destroyed)p.reconnect()},2000));
   p.on('error',e=>{if(p===peer&&(p.destroyed||e.type==='unavailable-id')){peer=null;p.destroy();later(2500)}});
 }
@@ -891,7 +904,7 @@ async function relay(){
     p.on('error',e=>{const i=[...rcalls.keys()].find(k=>String(e.message).includes(k));if(e.type==='peer-unavailable'&&i)rcalls.get(i).dead=true;else if(p.destroyed)setTimeout(relay,4000)});return}
   if(!rp.open)return;
   ids.forEach(i=>{if(rcalls.has(i)||!rst)return;
-    const c=rp.call(i,rst),x={c,ts:M[i]};rcalls.set(i,x);if(!c)return;
+    const c=rp.call(i,rst,{metadata:{rot:vrot}}),x={c,ts:M[i]};rcalls.set(i,x);if(!c)return;
     const q=c.peerConnection;q.addEventListener('connectionstatechange',()=>{
       if(q.connectionState==='connected')q.getSenders().forEach(z=>{if(!z.track)return;const g=z.getParameters();if(g.encodings&&g.encodings[0]){g.encodings[0].maxBitrate=15e5;z.setParameters(g).catch(()=>{})}});
       if(q.connectionState==='failed'&&rcalls.get(i)===x){rcalls.delete(i);setTimeout(relay,4000)}})});
@@ -914,7 +927,7 @@ async function hostMon(){
   const id='robomon'+rid(),p=hp=new Peer(id,window.PEER_OPT||{});let cur=null;
   p.on('open',()=>{const u={};Object.entries(T.mon||{}).forEach(([k,t])=>{if(srvNow()-t>432e5||k===ls('arenaMon'))u['mon/'+k]=null});
     u['mon/'+id]=srvNow();ls('arenaMon',id);update(ref(db,'t'),u).catch(e=>console.warn(e))});
-  p.on('call',c=>{const old=cur;cur=c;if(old)old.close();c.on('stream',st=>{if(c===cur){showV(st);$('pq').classList.add('hidden')}});
+  p.on('call',c=>{const old=cur;cur=c;if(old)old.close();c.on('stream',st=>{if(c===cur){showV(st,c.metadata&&c.metadata.rot);$('pq').classList.add('hidden')}});
     c.on('close',()=>{if(c===cur){cur=null;showV(null)}});c.answer()});
   p.on('disconnected',()=>setTimeout(()=>{if(!p.destroyed)p.reconnect()},2000));
   p.on('error',()=>{if(p.destroyed)setTimeout(hostMon,5000)});
@@ -958,7 +971,7 @@ function buildVideo(){
   const box=e=>{const b=pt(e);return{x:Math.min(a[0],b[0]),y:Math.min(a[1],b[1]),w:Math.abs(a[0]-b[0]),h:Math.abs(a[1]-b[1])}};
   B.addEventListener('pointerdown',e=>{if(!B.classList.contains('crop'))return;e.preventDefault();a=pt(e);B.setPointerCapture(e.pointerId)});
   B.addEventListener('pointermove',e=>{if(!a)return;const r=box(e);Object.assign($('sel').style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});$('sel').classList.remove('hidden')});
-  B.addEventListener('pointerup',e=>{if(!a)return;const r=box(e),v=$('v'),w=v.offsetWidth,h=v.offsetHeight,L=v.offsetLeft,T=v.offsetTop;a=null;cropMode(false);
+  B.addEventListener('pointerup',e=>{if(!a||!geo)return;const r=box(e),{w,h,L,T}=geo;a=null;cropMode(false);
     const x0=Math.max(0,(r.x-L)/w),y0=Math.max(0,(r.y-T)/h),x1=Math.min(1,(r.x+r.w-L)/w),y1=Math.min(1,(r.y+r.h-T)/h);
     if(r.w>20&&r.h>20&&x1>x0&&y1>y0)setCrop({x:x0,y:y0,w:x1-x0,h:y1-y0},true)});
   B.addEventListener('pointercancel',()=>{a=null;cropMode(false)});
@@ -976,13 +989,31 @@ function buildVideo(){
 /* ---------- телефон как камера: ?cam ---------- */
 let cs=null,face='environment';
 const camSay=t=>{$('camst').textContent=t};
-const lay=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch(e){}};
+/* Как держат телефон. Страница может быть заперта в книжном виде, поэтому смотрим на датчик, а не на неё.
+   tilt: поворот телефона против часовой стрелки; angle: на сколько уже повернулась страница */
+let tilt=null,tiltT=0,cand=null,manual=0,rotNow=0,pdc=null;
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+function onMotion(e){
+  const g=e.accelerationIncludingGravity;if(!g||g.x==null||g.y==null)return;
+  const k=IOS?-1:1,x=g.x*k,y=g.y*k;if(Math.hypot(x,y)<5)return; /* лежит плашмя: оставляем как было */
+  const a=(Math.atan2(x,y)*180/Math.PI+360)%360,q=Math.round(a/90)%4*90,d=Math.abs(((a-q+540)%360)-180);
+  if(q===tilt||d>32){cand=null;return}
+  if(cand!==q){cand=q;tiltT=Date.now()}else if(Date.now()-tiltT>350){tilt=q;cand=null;camRot()}
+}
+function camRot(){
+  const ang=(screen.orientation&&screen.orientation.angle)??((window.orientation||0)+360)%360,m=tilt===null?0:(tilt-ang+360)%360;
+  const x=((face==='user'?m:360-m)+manual)%360;
+  if(x!==rotNow){rotNow=x;if(pdc&&pdc.open)pdc.send({rot:x})}
+  const v=$('cv'),land=(v.videoWidth>v.videoHeight)!==(x%180!==0);
+  $('rot').classList.toggle('hidden',!v.videoWidth||land);
+}
+async function motionOn(){try{if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission)await DeviceMotionEvent.requestPermission()}catch(e){}addEventListener('devicemotion',onMotion)}
 async function camStart(){
   try{
-    await lay();
+    await motionOn();
     if(cs)cs.getTracks().forEach(t=>t.stop());
     cs=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:face,width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}}}).catch(e=>{if(e.name==='NotAllowedError')throw e;return navigator.mediaDevices.getUserMedia({video:true})});
-    $('cv').srcObject=cs;$('camgo').classList.add('hidden');wake();lay();
+    $('cv').srcObject=cs;$('camgo').classList.add('hidden');wake();setTimeout(camRot,400);
     const q=pcl&&pcl.peerConnection;
     if(pvs&&q&&q.connectionState==='connected')await pvs.replaceTrack(cs.getVideoTracks()[0]);else phoneCall();
   }catch(e){$('camgo').classList.remove('hidden');camSay(camErr(e))}
@@ -1011,11 +1042,12 @@ async function phoneCall(){
   if(!ppr.open)return;
   const old=pcl;pcl=null;if(old)old.close();
   const tr=cs.getVideoTracks()[0];tr.contentHint='motion';
-  const c=pcl=ppr.call(CAMID,cs,{metadata:{key:pKey()}});if(!c)return again(3000);
+  const c=pcl=ppr.call(CAMID,cs,{metadata:{key:pKey(),rot:rotNow}});if(!c)return again(3000);
   camSay('Звоним на экран…');again(12000);
   const q=c.peerConnection;pvs=q.getSenders().find(x=>x.track===tr)||null;
   q.addEventListener('connectionstatechange',()=>{if(c!==pcl)return;const st=q.connectionState;
-    if(st==='connected'){clearTimeout(callT);camSay('● в эфире. Не закрывайте страницу и не гасите экран');
+    if(st==='connected'){const d=pdc=ppr.connect(CAMID,{metadata:{key:pKey()}});if(d)d.on('open',()=>d.send({rot:rotNow}));
+      clearTimeout(callT);camSay('● в эфире. Не закрывайте страницу и не гасите экран');
       if(pvs){const g=pvs.getParameters();if(g.encodings&&g.encodings[0]){g.encodings[0].maxBitrate=8e6;pvs.setParameters(g).catch(()=>{})}}}
     if(st==='connecting')again(15000);
     if(st==='disconnected'){camSay('Связь прервалась, ждём…');again(4000)}
@@ -1024,8 +1056,10 @@ async function phoneCall(){
 }
 function buildCam(){
   $('camp').classList.remove('hidden');
-  if(!CAMID){camSay('Отсканируйте QR-код с пульта судьи: кнопка «телефон wi-fi»');$('camgo').classList.add('hidden');$('camflip').classList.add('hidden');return}
-  $('camgo').onclick=camStart;$('camflip').onclick=()=>{face=face==='user'?'environment':'user';camStart()};
+  if(!CAMID){camSay('Отсканируйте QR-код с пульта судьи: кнопка «телефон wi-fi»');$('camgo').classList.add('hidden');$('camflip').classList.add('hidden');$('camrot').classList.add('hidden');return}
+  $('camgo').onclick=camStart;setInterval(()=>{if(cs)camRot()},700);
+  $('camrot').onclick=()=>{manual=(manual+90)%360;camRot()};
+  $('camflip').onclick=()=>{face=face==='user'?'environment':'user';camStart()};
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cs){if(cs.getVideoTracks()[0].readyState==='ended')camStart();else wake()}});
 }
 
@@ -1118,7 +1152,7 @@ function start(){
   if(HOST){
     onAuthStateChanged(auth,u=>{isHost=!!u;if(u)toast('Вы вошли как '+u.email,3500);$('login').classList.toggle('show',!isHost);if(S){brSig='';render()}if(isHost&&!hBoot){hBoot=true;hostMon()}});
   }
-  setInterval(tickTimer,SCREEN?40:100);
+  setInterval(tickTimer,VIEW?100:40);
   onValue(ref(db,'.info/connected'),s=>{clearTimeout(netT);if(!s.val())netT=setTimeout(()=>toast('Нет связи с базой. Проверьте интернет',6000),7000)});
 }
 if(cfgOk)start();else $('cfg').classList.add('show');
