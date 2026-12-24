@@ -113,6 +113,7 @@ body:not(.host) .vid{display:none}
 .pq{position:absolute;z-index:2;inset:0;background:#0e0e10;display:flex;align-items:center;justify-content:center;gap:24px;padding:60px 20px 14px;font:700 14px/1.5 var(--mono)}
 .pq p{max-width:330px;margin:0;overflow-wrap:anywhere}#pqr{background:#fff;padding:8px;flex:none}
 #pqr img,#pqr canvas{width:min(24vh,170px)!important;height:auto!important;display:block}
+#pask{position:absolute;z-index:6;inset:0;background:#0e0e10ee;display:flex;flex-wrap:wrap;gap:14px;align-content:center;justify-content:center;font:700 clamp(15px,2.4vh,24px) var(--hd);text-align:center}#pask p{flex-basis:100%;margin:0}
 .ban{position:absolute;z-index:4;left:0;right:0;bottom:0;padding:2vh 1vw;background:var(--pu);color:#16041d;text-align:center;font:700 16px var(--mono);animation:chipin .6s cubic-bezier(.2,1.4,.4,1)}
 .ban b{display:block;font:900 clamp(22px,5vh,60px)/1.1 var(--hd);overflow-wrap:anywhere}
 .duel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);border:1px solid var(--pu);border-radius:6px;overflow:hidden}
@@ -236,7 +237,7 @@ body.host[data-phase=bracket] #stage{display:none}
 </style></head><body data-phase="idle">
 <header>
   <div class="logo">ROBO<span>/</span>ARENA</div>
-  <div class="tag">робо-бои · 1 vs 1 · double elimination · v17</div>
+  <div class="tag">робо-бои · 1 vs 1 · double elimination · v18</div>
   <div class="sp"></div>
   <div class="tools hidden" id="tools">
     <button class="g" id="gear" title="Настройки" aria-label="Настройки">⚙</button>
@@ -279,6 +280,7 @@ body.host[data-phase=bracket] #stage{display:none}
         <div class="off">VS</div>
         <video id="v" autoplay muted playsinline class="hidden"></video>
         <div class="pq hidden" id="pq"><div id="pqr"></div><p id="pqt"></p></div>
+        <div id="pask" class="hidden"><p>Подключается телефон. Показать его камеру?</p><button id="pyes">показать</button><button class="g" id="pno">нет</button></div>
         <div id="sel" class="hidden"></div>
         <div class="ban hidden" id="ban"></div>
         <div id="ft" class="hidden"><i></i><span></span></div>
@@ -306,7 +308,7 @@ body.host[data-phase=bracket] #stage{display:none}
   <div class="lab">// нужна настройка</div>
   <div class="box">Откройте файл <b>config.js</b> и вставьте данные вашего проекта Firebase, затем загрузите файл заново.</div>
 </div></div>
-<div id="camp" class="hidden"><video id="cv" autoplay muted playsinline></video><div><div id="camst" role="status">Нажмите «включить камеру»</div><button id="camgo">включить камеру</button><button class="g" id="camflip">сменить камеру</button></div></div>
+<div id="camp" class="hidden"><video id="cv" autoplay muted playsinline></video><div><div id="camst" role="status">Нажмите «включить камеру»</div><button id="camgo">включить камеру</button><button class="g" id="camflip">сменить камеру</button><button class="g hidden" id="camlog">войти как хост</button></div></div>
 <div id="gp" class="hidden">
   <button id="gfill">Заполнить команду</button>
   <p>Для проверки: добавит «Тест 1», «Тест 2»… до 8 участников. Если регистрация закрыта, откроет её.</p>
@@ -530,7 +532,10 @@ function buildStatic(){
 async function doLogin(){
   $('lerr').textContent='';
   try{await signInWithEmailAndPassword(auth,$('lemail').value.trim(),$('lpass').value)}
-  catch(e){$('lerr').textContent='Неверный email или пароль'}
+  catch(e){const c=String(e&&e.code||'');$('lerr').textContent=
+    c.includes('network')?'Нет интернета или сеть блокирует вход. Попробуйте мобильный интернет':
+    c.includes('too-many')?'Слишком много попыток. Подождите несколько минут':
+    /credential|password|user|email/.test(c)?'Неверный email или пароль':'Вход не удался: '+(c||e.message)}
 }
 
 /* ---------- таймер ---------- */
@@ -698,7 +703,7 @@ function showV(st){const v=$('v');v.srcObject=st;v.classList.toggle('hidden',!st
   setCrop(c);if(st)v.play().catch(()=>{})}
 function vOff(){
   if(vStream)vStream.getTracks().forEach(t=>t.stop());vStream=null;
-  if(pc)pc.close();pc=null;lastOffer='';req='';showV(null);vMode='';
+  if(pc)pc.close();pc=null;lastOffer='';req='';peerOff();showV(null);vMode='';
   $('pq').classList.add('hidden');$('dev').classList.add('hidden');['bcam','bwin','bph'].forEach(i=>$(i).classList.remove('on'));
 }
 const camErr=e=>({NotFoundError:'Камера не найдена. Для Sony сначала запустите программу-вебкамеру',NotReadableError:'Камера занята другой программой, закройте её',NotAllowedError:'Доступ к камере запрещён: разрешите его значком слева от адреса',OverconstrainedError:'Выбранная камера отключена'}[e&&e.name]||'Камера не включилась: '+((e&&e.message)||e));
@@ -739,16 +744,43 @@ async function camOn(id,manual){
   tr.onended=()=>{if(vStream===st){vOff();toast('Камера отключилась. Проверьте кабель и нажмите «камера usb»')}};
   await listCams(cur);
 }
-/* телефон: экран пишет запрос в t/rtc, телефон отвечает предложением, видео идёт напрямую */
+/* телефон по QR без входа: соединение через PeerJS, чужой телефон хост подтверждает */
+const loadPeer=()=>window.Peer?Promise.resolve():new Promise((ok,no)=>{const x=el('script');x.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';x.onload=ok;x.onerror=()=>{x.remove();no(new Error('PeerJS'))};document.head.append(x)});
+const rid=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');
+let peer=null,mcall=null,wait=null,peerTry=0;
+const known=()=>{try{return JSON.parse(ls('arenaPhones'))||[]}catch(e){return[]}};
+function peerOff(){const p=peer;peer=mcall=wait=null;if(p)p.destroy();$('pask').classList.add('hidden')}
+function peerId(fresh){let i=ls('arenaPeer');if(!i||fresh){i='robo'+rid();ls('arenaPeer',i)}return i}
+function camQR(id){const u=JOIN+'?cam='+id,q=$('pqr');q.textContent='';
+  if(window.QRCode)new QRCode(q,{text:u,width:340,height:340,correctLevel:QRCode.CorrectLevel.M});
+  $('pqt').textContent='Наведите камеру телефона на код и нажмите «включить камеру». Входить никуда не нужно. Телефон и этот компьютер должны быть в одном Wi-Fi.'}
+async function peerScreen(id){
+  try{await loadPeer()}catch(e){toast('Не загрузилась связь с телефоном. Проверьте интернет и нажмите ещё раз');return}
+  if(vMode!=='phone'||peer)return;
+  const p=peer=new Peer(id,window.PEER_OPT||{});
+  p.on('open',()=>{peerTry=0});
+  p.on('call',c=>{if(p!==peer){c.close();return}
+    if(known().includes(c.metadata&&c.metadata.key))take(c);else{wait=c;$('pask').classList.remove('hidden')}});
+  p.on('disconnected',()=>setTimeout(()=>{if(p===peer&&!p.destroyed)p.reconnect()},2000));
+  p.on('error',e=>{if(p!==peer)return;
+    if(e.type==='unavailable-id'){peer=null;p.destroy();const n=++peerTry>3?peerId(true):id;if(n!==id){peerTry=0;camQR(n)}setTimeout(()=>peerScreen(n),2500)}
+    else if(p.destroyed){peer=null;setTimeout(()=>peerScreen(id),3000)}});
+}
+function take(c){
+  const k=c.metadata&&c.metadata.key;if(k&&!known().includes(k))ls('arenaPhones',JSON.stringify([...known(),k].slice(-8)));
+  const old=mcall;mcall=c;wait=null;$('pask').classList.add('hidden');if(old)old.close();
+  c.on('stream',st=>{if(c!==mcall)return;showV(st);$('pq').classList.add('hidden')});
+  const lost=()=>{if(c!==mcall)return;mcall=null;showV(null);$('pq').classList.remove('hidden')};
+  c.on('close',lost);c.on('error',lost);c.answer();
+}
+/* запасной путь: экран пишет запрос в t/rtc, телефон отвечает предложением, видео идёт напрямую */
 const rtcErr=e=>toast('Телефон не подключить: '+(String(e&&(e.code||e.message)).toLowerCase().includes('permission')?'Rules в Firebase не разрешают хосту запись в t/rtc':((e&&e.message)||e)));
 async function phOn(){
   vOff();vMode='phone';ls('arenaVideo','phone');$('bph').classList.add('on');
-  $('pq').classList.remove('hidden');$('pqr').textContent='';const u=JOIN+'?cam';
-  if(window.QRCode)new QRCode($('pqr'),{text:u,width:340,height:340});
-  $('pqt').textContent='Откройте на телефоне '+u+', войдите как хост и включите камеру. Телефон и этот компьютер должны быть в одном Wi-Fi.';
+  $('pq').classList.remove('hidden');const id=peerId();camQR(id);peerScreen(id);
   await askPhone();
 }
-async function askPhone(){req=Math.random().toString(36).slice(2);lastOffer='';try{await set(ref(db,'t/rtc'),{req})}catch(e){rtcErr(e)}}
+async function askPhone(){req=Math.random().toString(36).slice(2);lastOffer='';try{await set(ref(db,'t/rtc'),{req})}catch(e){console.warn(e)}}
 const iceDone=p=>new Promise(r=>{if(p.iceGatheringState==='complete')return r();p.addEventListener('icegatheringstatechange',()=>{if(p.iceGatheringState==='complete')r()});setTimeout(r,2500)});
 async function onRtcScreen(x){
   if(vMode!=='phone'||!isHost)return;
@@ -771,6 +803,8 @@ function buildVideo(){
   $('gfill').onclick=async()=>{const b=$('gfill');b.disabled=true;await G(hFill)();b.disabled=false};$('gclean').onclick=G(hClean);
   $('gdur').value=String(fightDur());$('gdur').onchange=e=>ls('arenaDur',e.target.value);
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('#gp,#gear'))$('gp').classList.add('hidden')});
+  $('pyes').onclick=()=>{if(wait)take(wait)};$('pno').onclick=()=>{if(wait)wait.close();wait=null;$('pask').classList.add('hidden')};
+  addEventListener('pagehide',()=>{if(peer)peer.destroy()});
   $('bwin').onclick=()=>{if(vMode==='win')vOff();else winOn()};
   navigator.mediaDevices&&navigator.mediaDevices.addEventListener('devicechange',()=>{if(vMode==='cam'&&vStream)listCams(vStream.getVideoTracks()[0].getSettings().deviceId)});
   $('v').onresize=$('v').onloadedmetadata=fit;new ResizeObserver(fit).observe($('vid'));
@@ -804,13 +838,52 @@ async function camStart(){
     if(cs)cs.getTracks().forEach(t=>t.stop());
     cs=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:face,width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}}}).catch(e=>{if(e.name==='NotAllowedError')throw e;return navigator.mediaDevices.getUserMedia({video:true})});
     $('cv').srcObject=cs;$('camgo').classList.add('hidden');wake();
+    if(CAMID&&!camFb){
+      const q=pcl&&pcl.peerConnection,z=q&&q.getSenders().find(x=>x.track&&x.track.kind==='video'||x===pvs);
+      if(z&&q.connectionState==='connected')await z.replaceTrack(cs.getVideoTracks()[0]);else phoneCall();
+      return;
+    }
     const sn=cpc&&cpc.getSenders()[0];
     if(sn&&cpc.connectionState==='connected')await sn.replaceTrack(cs.getVideoTracks()[0]);else{lastReq='';camOffer()}
   }catch(e){$('camgo').classList.remove('hidden');camSay(camErr(e))}
 }
 async function wake(){try{await navigator.wakeLock.request('screen')}catch(e){}}
+/* звонок на экран из QR-кода */
+const CAMID=new URLSearchParams(location.search).get('cam')||'';
+let ppr=null,pcl=null,pvs=null,camFb=false,callT=0,noNet=0;
+const again=ms=>{clearTimeout(callT);callT=setTimeout(phoneCall,ms)};
+function phKey(){let k=ls('arenaPhoneKey');if(!k){k=rid();ls('arenaPhoneKey',k)}return k}
+const pKey=(()=>{let k='';return()=>k||(k=phKey())})();
+function camTrouble(){if(++noNet>2){camSay('Сеть не пускает к серверу связи. Смените Wi-Fi или войдите как хост');$('camlog').classList.remove('hidden')}else camSay('Нет связи, пробуем снова…')}
+async function phoneCall(){
+  clearTimeout(callT);if(!cs||camFb)return;
+  try{await loadPeer()}catch(e){camTrouble();return again(4000)}
+  if(!ppr||ppr.destroyed){
+    camSay('Подключаемся…');const p=ppr=new Peer(window.PEER_OPT||{});
+    p.on('open',()=>{noNet=0;if(p===ppr)phoneCall()});
+    p.on('disconnected',()=>setTimeout(()=>{if(p===ppr&&!p.destroyed)p.reconnect()},2000));
+    p.on('error',e=>{if(p!==ppr)return;
+      if(e.type==='peer-unavailable'){camSay('Экран не отвечает. Нажмите на нём «телефон wi-fi»');again(3000)}
+      else if(pcl&&pcl.peerConnection&&pcl.peerConnection.connectionState==='connected')return;
+      else{camTrouble();if(!p.destroyed)p.destroy();again(4000)}});
+    return;
+  }
+  if(!ppr.open)return;
+  const old=pcl;pcl=null;if(old)old.close();
+  const tr=cs.getVideoTracks()[0];tr.contentHint='motion';
+  const c=pcl=ppr.call(CAMID,cs,{metadata:{key:pKey()}});if(!c)return again(3000);
+  camSay('Нажмите «показать» на экране арены');
+  const q=c.peerConnection;pvs=q.getSenders().find(x=>x.track===tr)||null;
+  q.addEventListener('connectionstatechange',()=>{if(c!==pcl)return;const st=q.connectionState;
+    if(st==='connected'){clearTimeout(callT);camSay('● в эфире. Не закрывайте страницу и не гасите экран');
+      if(pvs){const g=pvs.getParameters();if(g.encodings&&g.encodings[0]){g.encodings[0].maxBitrate=8e6;pvs.setParameters(g).catch(()=>{})}}}
+    if(st==='connecting')again(15000);
+    if(st==='disconnected'){camSay('Связь прервалась, ждём…');again(4000)}
+    if(st==='failed'||st==='closed'){camSay('Не соединились. Телефон и компьютер должны быть в одном Wi-Fi, не гостевом');again(3000)}});
+  c.on('close',()=>{if(c===pcl){camSay('Экран отключился, пробуем снова…');again(3000)}});
+}
 async function camOffer(){
-  if(!cs||!isHost)return;
+  if(!cs||!isHost||!camFb)return;
   if(!rx||!rx.req){camSay('Камера готова. На экране арены нажмите «телефон wi-fi»');return}
   if(rx.req===lastReq)return;lastReq=rx.req;const my=rx.req;
   if(cpc)cpc.close();const p=cpc=new RTCPeerConnection(RTC),tr=cs.getVideoTracks()[0];tr.contentHint='motion';
@@ -832,11 +905,12 @@ async function onRtcPhone(x){
 }
 let cBoot=false;
 function buildCam(){
-  $('camp').classList.remove('hidden');$('login').classList.add('show');
+  $('camp').classList.remove('hidden');camFb=!CAMID;if(camFb)$('login').classList.add('show');
+  $('camlog').onclick=()=>{camFb=true;if(ppr)ppr.destroy();$('login').classList.toggle('show',!isHost);lastReq='';camOffer()};
   $('lgo').onclick=doLogin;$('lpass').onkeydown=e=>{if(e.key==='Enter')doLogin()};
   $('camgo').onclick=camStart;$('camflip').onclick=()=>{face=face==='user'?'environment':'user';camStart()};
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cs){if(cs.getVideoTracks()[0].readyState==='ended')camStart();else wake()}});
-  onAuthStateChanged(auth,u=>{isHost=!!u;$('login').classList.toggle('show',!isHost);if(isHost&&!cBoot){cBoot=true;onValue(ref(db,'t/rtc'),s=>onRtcPhone(s.val()))}});
+  onAuthStateChanged(auth,u=>{isHost=!!u;$('login').classList.toggle('show',camFb&&!isHost);if(isHost&&!cBoot){cBoot=true;onValue(ref(db,'t/rtc'),s=>onRtcPhone(s.val()))}});
 }
 
 /* ---------- жеребьёвка: заявки → выбор 8 → сетка ---------- */
